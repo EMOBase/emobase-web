@@ -53,8 +53,16 @@ const buildViewTracks = (trackIds: string[], tracks: any[]) =>
     })
     .filter(isNotNull);
 
-const buildTracks = (tracks: any[]) =>
-  tracks.map((track) => {
+// Total height available for all stacked track rows. The height of each track
+// display is this divided by the number of tracks, so the browser keeps the
+// same overall height regardless of how many tracks a species has.
+const TOTAL_TRACK_HEIGHT = 150;
+
+const buildTracks = (tracks: any[]) => {
+  const trackHeight = Math.round(
+    TOTAL_TRACK_HEIGHT / Math.max(tracks.length, 1),
+  );
+  return tracks.map((track) => {
     const displayType =
       DISPLAY_TYPE_BY_TRACK_TYPE[track.type] || "LinearBasicDisplay";
     return {
@@ -63,11 +71,12 @@ const buildTracks = (tracks: any[]) =>
         {
           type: displayType,
           displayId: `${track.trackId}-${displayType}`,
-          height: 50,
+          height: trackHeight,
         },
       ],
     };
   });
+};
 
 const isAbsoluteUri = (uri: string) =>
   /^[a-z][a-z0-9+.-]*:/i.test(uri) || uri.startsWith("/");
