@@ -53,13 +53,14 @@ const buildViewTracks = (trackIds: string[], tracks: any[]) =>
     })
     .filter(isNotNull);
 
-// Total height available for the tracks shown in the view. Each visible track
-// gets an equal share of it, so the browser keeps the same overall height
-// regardless of how many tracks a species displays (1 -> 150, 2 -> 75, 3 -> 50).
-const TOTAL_TRACK_HEIGHT = 150;
+// Display height per track, indexed by the number of tracks the view shows.
+// Explicit steps beat a formula here: a shared total keeps squashing rows as
+// soon as a species adds tracks, and these are the sizes we want to see.
+const TRACK_HEIGHTS = [170, 80, 50]; // 1, 2, 3 tracks
+const TRACK_HEIGHT_FALLBACK = 40; // 4 or more tracks
 
 const getTrackHeight = (trackCount: number) =>
-  Math.round(TOTAL_TRACK_HEIGHT / Math.max(trackCount, 1));
+  TRACK_HEIGHTS[trackCount - 1] ?? TRACK_HEIGHT_FALLBACK;
 
 const buildTracks = (tracks: any[], trackHeight: number) =>
   tracks.map((track) => {
