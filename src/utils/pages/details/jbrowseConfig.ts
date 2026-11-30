@@ -53,16 +53,16 @@ const buildViewTracks = (trackIds: string[], tracks: any[]) =>
     })
     .filter(isNotNull);
 
-// Total height available for all stacked track rows. The height of each track
-// display is this divided by the number of tracks, so the browser keeps the
-// same overall height regardless of how many tracks a species has.
+// Total height available for the tracks shown in the view. Each visible track
+// gets an equal share of it, so the browser keeps the same overall height
+// regardless of how many tracks a species displays (1 -> 150, 2 -> 75, 3 -> 50).
 const TOTAL_TRACK_HEIGHT = 150;
 
-const buildTracks = (tracks: any[]) => {
-  const trackHeight = Math.round(
-    TOTAL_TRACK_HEIGHT / Math.max(tracks.length, 1),
-  );
-  return tracks.map((track) => {
+const getTrackHeight = (trackCount: number) =>
+  Math.round(TOTAL_TRACK_HEIGHT / Math.max(trackCount, 1));
+
+const buildTracks = (tracks: any[], trackHeight: number) =>
+  tracks.map((track) => {
     const displayType =
       DISPLAY_TYPE_BY_TRACK_TYPE[track.type] || "LinearBasicDisplay";
     return {
@@ -76,7 +76,6 @@ const buildTracks = (tracks: any[]) => {
       ],
     };
   });
-};
 
 const isAbsoluteUri = (uri: string) =>
   /^[a-z][a-z0-9+.-]*:/i.test(uri) || uri.startsWith("/");
@@ -126,8 +125,9 @@ export const buildJBrowseConfig = (
     data.assemblies || [],
     dataBaseURL,
   );
-  const tracks: any[] = buildTracks(
-    resolveRelativeUris(data.tracks || [], dataBaseURL),
+  const resolvedTracks: any[] = resolveRelativeUris(
+    data.tracks || [],
+    dataBaseURL,
   );
   const defaultSession: any = data.defaultSession || {};
 
@@ -144,6 +144,19 @@ export const buildJBrowseConfig = (
       )) ||
     view;
 
+  // Only the matching view's tracks are rendered, so the total height has to be
+  // shared between those. Configs list every assembly's tracks, which would
+  // otherwise shrink a species that shows a single track.
+  const viewTrackIds: string[] = matchingView?.init?.tracks || [];
+  const visibleTrackCount = viewTrackIds.filter((trackId) =>
+    resolvedTracks.some((t) => t.trackId === trackId),
+  ).length;
+
+  const tracks = buildTracks(
+    resolvedTracks,
+    getTrackHeight(visibleTrackCount || resolvedTracks.length),
+  );
+
   return {
     assembly,
     tracks,
@@ -151,7 +164,7 @@ export const buildJBrowseConfig = (
       name: "default",
       view: {
         type: "LinearGenomeView",
-        tracks: buildViewTracks(matchingView?.init?.tracks || [], tracks),
+        tracks: buildViewTracks(viewTrackIds, tracks),
         ...VIEW_SETTINGS,
       },
     },
