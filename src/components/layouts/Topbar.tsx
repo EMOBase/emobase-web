@@ -13,18 +13,18 @@ import { useSession } from "@/hooks/session/useSession";
 import SearchInput from "@/components/common/SearchInput";
 import { getEnv } from "@/utils/env";
 
-function getAvatarChars(name: string) {
-  const words = name.trim().split(" ");
+function getAvatarChars(value: string) {
+  const words = value.trim().split(/\s+/);
 
   if (words.length > 1) {
     return words[0][0] + words[1][0];
   }
 
-  if (words[0].length > 1) {
+  if (words[0]?.length > 1) {
     return words[0][0] + words[0][1];
   }
 
-  return words[0][0];
+  return words[0]?.[0] ?? "?";
 }
 
 const Topbar = ({
