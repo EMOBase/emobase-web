@@ -1,6 +1,7 @@
 import { signIn, signOut } from "@zitadel/astro-auth/client";
 
 import { useSessionStore } from "@/states/sessionStore";
+import { hasManageUsersPermission } from "@/utils/keycloak";
 
 /**
  * A hook to access the current session from the client side.
@@ -22,6 +23,7 @@ export function useSession() {
     loading,
     isLoggedIn: !!session,
     user: session?.user,
+    canManageUsers: hasManageUsersPermission(session?.user?.accessToken),
     refresh,
     login,
     logout,

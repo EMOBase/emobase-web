@@ -34,7 +34,7 @@ const Topbar = ({
   keycloakBaseUrl: string;
   keycloakRealm: string;
 }) => {
-  const { session, logout } = useSession();
+  const { session, logout, canManageUsers } = useSession();
 
   return (
     <header className="h-16 border-b border-border-light bg-white/80 backdrop-blur-md px-10 flex items-center justify-between z-30 flex-shrink-0">
@@ -92,7 +92,7 @@ const Topbar = ({
                     />
                   </span>
                 </DropdownMenuItem>
-                {keycloakBaseUrl && keycloakRealm && (
+                {keycloakBaseUrl && keycloakRealm && canManageUsers && (
                   <DropdownMenuItem
                     render={
                       <a
