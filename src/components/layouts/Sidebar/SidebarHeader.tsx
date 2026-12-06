@@ -13,9 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { SidebarProps } from "./types";
-import genomicsService, {
-  type PublicVersionItem,
-} from "@/utils/services/genomics";
+import genomicsService, { type VersionItem } from "@/utils/services/genomics";
 import { useVersionStore } from "@/states/versionStore";
 import { withVersionOverride } from "@/utils/version";
 
@@ -25,7 +23,7 @@ const CustomSidebarHeader: React.FC<SidebarProps> = ({
   forceCollapsed,
 }) => {
   const { state } = useSidebar();
-  const [publicVersions, setPublicVersions] = useState<PublicVersionItem[]>([]);
+  const [availableVersions, setAvailableVersions] = useState<VersionItem[]>([]);
   const [versionsLoading, setVersionsLoading] = useState(true);
   const { selectedVersion, setSelectedVersion, hydrateFromCookie } =
     useVersionStore();
@@ -50,7 +48,7 @@ const CustomSidebarHeader: React.FC<SidebarProps> = ({
         const { fetchPublicVersions } = genomicsService();
         const versions = await fetchPublicVersions();
         if (cancelled) return;
-        setPublicVersions(versions);
+        setAvailableVersions(versions);
         if (versions.length === 0) return;
 
         const { selectedVersion, setSelectedVersion } =
@@ -66,7 +64,7 @@ const CustomSidebarHeader: React.FC<SidebarProps> = ({
           setSelectedVersion(defaultVer.name, { persist: false });
         }
       } catch {
-        if (!cancelled) setPublicVersions([]);
+        if (!cancelled) setAvailableVersions([]);
       } finally {
         if (!cancelled) setVersionsLoading(false);
       }
@@ -114,7 +112,7 @@ const CustomSidebarHeader: React.FC<SidebarProps> = ({
                 <span className="text-muted text-xs font-normal">
                   Loading...
                 </span>
-              ) : publicVersions.length > 0 ? (
+              ) : availableVersions.length > 0 ? (
                 <Select
                   value={selectedVersion ?? undefined}
                   onValueChange={handleVersionChange}
@@ -126,7 +124,7 @@ const CustomSidebarHeader: React.FC<SidebarProps> = ({
                     <SelectValue placeholder="Select version" />
                   </SelectTrigger>
                   <SelectContent align="start" sideOffset={4}>
-                    {publicVersions.map((v) => (
+                    {availableVersions.map((v) => (
                       <SelectItem key={v.id} value={v.name} className="text-xs">
                         {v.name}
                         {v.isDefault ? " (default)" : ""}

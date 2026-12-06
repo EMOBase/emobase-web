@@ -3,7 +3,7 @@ import { mainSpecies } from "@/utils/mainSpecies";
 import { createVersionResolver } from "@/utils/version";
 
 export type VersionItem = {
-  id: string;
+  id: number;
   name: string;
   createdAt: string;
   createdBy: string;
@@ -20,20 +20,6 @@ type FetchVersionsResponse = {
     total: number;
     versions: VersionItem[];
   };
-  requestId: string;
-};
-
-export type PublicVersionItem = {
-  id: number;
-  name: string;
-  isDefault: boolean;
-  status: "DRAFT" | "PROCESSING" | "ERROR" | "READY" | "MISSING_REQUIRED_FILE";
-  createdAt: string;
-};
-
-type FetchPublicVersionsResponse = {
-  data: PublicVersionItem[];
-
   requestId: string;
 };
 
@@ -166,25 +152,22 @@ export type SilencingSeq = {
 };
 
 const genomicsService = (fetch: typeof apiFetch = apiFetch) => {
-  const fetchPublicVersions = async () => {
-    const res = await fetch<FetchPublicVersionsResponse>(
+  const fetchPublicVersions = async (): Promise<VersionItem[]> => {
+    const res = await fetch<FetchVersionsResponse>(
       "genomicsservice",
-      "/public/versions",
+      "/versions",
       {
-        query: { status: "READY" },
+        query: {
+          page: "1",
+          page_size: "100",
+          species: mainSpecies || undefined,
+        },
       },
     );
-    return res.data;
+    return res.data.versions;
   };
 
   const resolveVersion = createVersionResolver(fetchPublicVersions);
-
-  const fetchVersions = async (opts?: { page: number; pageSize: number }) => {
-    const { page = 1, pageSize = 10 } = opts ?? {};
-    const url = `/versions?page=${page}&page_size=${pageSize}`;
-
-    return await fetch<FetchVersionsResponse>("genomicsservice", url);
-  };
 
   const createVersion = async (versionInput: CreateVersionInput) => {
     return await fetch<CreateVersionResponse>("genomicsservice", "/versions", {
@@ -293,7 +276,6 @@ const genomicsService = (fetch: typeof apiFetch = apiFetch) => {
 
   return {
     fetchPublicVersions,
-    fetchVersions,
     createVersion,
     fetchVersionDetail,
     deleteUploadFile,
