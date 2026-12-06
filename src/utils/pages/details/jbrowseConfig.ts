@@ -1,7 +1,11 @@
 import { type GeneDetail } from "@/utils/services/genomics";
 import configuration from "@/utils/config/genomebrowser/configuration.json";
-import { jbrowseBaseUrl, getJbrowseConfigBaseUrl } from "@/utils/url";
+import { jbrowseBaseUrl } from "@/utils/url";
 import { isNotNull } from "@/utils/filterFn";
+import {
+  fetchJBrowseRawConfig,
+  JBrowseUnavailableError,
+} from "@/utils/pages/details/browserLinkParams";
 
 export type JBrowseConfig = {
   assembly: any;
@@ -132,12 +136,32 @@ export const buildJBrowseConfig = (
   );
   const defaultSession: any = data.defaultSession || {};
 
+  // Never fall back to another version's genome: the gene's coordinates and
+  // tracks come from the selected version, so opening a different assembly
+  // would show the wrong place. Only use the default session's assembly when
+  // the caller has no key at all (legacy records).
+  const requestedAssembly = assemblyKey
+    ? assemblies.find((a) => a.name === assemblyKey)
+    : undefined;
+  if (assemblyKey && !requestedAssembly) {
+    throw new JBrowseUnavailableError(
+      "assembly-missing",
+      `Assembly ${assemblyKey} is not present in the JBrowse2 config.`,
+    );
+  }
+
   const view = defaultSession.view || defaultSession.views?.[0] || {};
   const initAssembly = view?.init?.assembly;
   const assembly =
-    (assemblyKey && assemblies.find((a) => a.name === assemblyKey)) ||
+    requestedAssembly ||
     assemblies.find((a) => a.name === initAssembly) ||
     assemblies[0];
+  if (!assembly) {
+    throw new JBrowseUnavailableError(
+      "assembly-missing",
+      "No assemblies are present in the JBrowse2 config.",
+    );
+  }
   const matchingView =
     (assembly &&
       defaultSession.views?.find(
@@ -178,7 +202,6 @@ export const getJBrowseConfig = async (
   zoomedInLocationStr: string,
   assemblyKey: string | undefined,
 ): Promise<JBrowseConfig> => {
-  const baseURL = getJbrowseConfigBaseUrl().replace(/\/+$/, "");
-  const data = await (await fetch(`${baseURL}/data/config.json`)).json();
+  const data = await fetchJBrowseRawConfig();
   return buildJBrowseConfig(data, zoomedInLocationStr, assemblyKey);
 };

@@ -2,7 +2,9 @@
 import qs from "qs";
 
 import Layout from "@/layouts/default.astro";
+import GenomeBrowserNotice from "@/components/common/GenomeBrowserNotice";
 import { getEnv } from "@/utils/env";
+import { fetchJBrowseRawConfig } from "@/utils/pages/details/browserLinkParams";
 
 const loc = Astro.url.searchParams.get("loc");
 const assembly = Astro.url.searchParams.get("assembly");
@@ -11,6 +13,22 @@ const tracklist = Astro.url.searchParams.get("tracklist");
 
 const genomebrowserBaseUrl = getEnv("PUBLIC_UI_PAGE_GENOMEBROWSER");
 
+// config.json is rewritten by uploads. Check it server-side (bypassing every
+// cache) so a link to an assembly that does not exist yet shows a clear
+// message instead of JBrowse2's raw "assembly not found" dialog.
+let assemblyMissing = false;
+if (assembly) {
+  try {
+    const config = await fetchJBrowseRawConfig();
+    assemblyMissing = !(config.assemblies ?? []).some(
+      (item) => item.name === assembly,
+    );
+  } catch (err) {
+    // A config-fetch failure must not block the browser itself.
+    console.error("Failed to check the JBrowse2 config:", err);
+  }
+}
+
 const getUrl = () => {
   if (!genomebrowserBaseUrl) return "";
   return `${genomebrowserBaseUrl}?${qs.stringify({
@@ -18,7 +36,8 @@ const getUrl = () => {
     assembly: assembly,
     tracks: tracks,
     tracklist: tracklist,
-    config: "data/config.json",
+    // A fresh URL per page load: JBrowse2 then cannot reuse a cached config.
+    config: "data/config.json?v=" + Date.now(),
   })}`;
 };
 
@@ -26,9 +45,25 @@ const url = getUrl();
 ---
 
 <Layout topbar={false} sidebarCollapsed className="p-0 md:p-0">
-  {url ? (
-    <iframe src={url} width="100%" height="100%" allowfullscreen></iframe>
-  ) : (
-    <p class="p-6">Genome browser is not configured for this deployment.</p>
-  )}
+  {
+    !url ? (
+      <p class="p-6">Genome browser is not configured for this deployment.</p>
+    ) : assemblyMissing ? (
+      <div class="p-6">
+        <GenomeBrowserNotice
+          title="Genome browser not ready for this version"
+          reloadHref={Astro.url.pathname + Astro.url.search}
+          message={`The assembly ${assembly} isn't in the genome browser yet. If it was uploaded recently, it may still be processing.`}
+        />
+      </div>
+    ) : (
+      <iframe
+        src={url}
+        width="100%"
+        height="100%"
+        allowfullscreen
+        title="Genome browser"
+      />
+    )
+  }
 </Layout>

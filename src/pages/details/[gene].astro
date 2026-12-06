@@ -14,7 +14,12 @@ import GeneDetails, {
 import GeneNotFound from "@/components/pages/details/GeneNotFound";
 import JBrowseGenomeView from "@/components/pages/details/GenomeBrowser/JBrowseGenomeView";
 import { type Homolog } from "@/components/pages/details/OrthologySection/types";
-import { getJBrowseLinkParams } from "@/utils/pages/details/browserLinkParams";
+import {
+  getJBrowseLinkParams,
+  isJBrowseUnavailableError,
+  type JBrowseUnavailableReason,
+} from "@/utils/pages/details/browserLinkParams";
+import GenomeBrowserNotice from "@/components/common/GenomeBrowserNotice";
 import {
   getJBrowseConfig,
   getZoomedInLocation,
@@ -37,6 +42,7 @@ let homologs: Homolog[] = [];
 let linkTemplates: GeneLinkTemplate[] = [];
 let browserLinkParams:
   Awaited<ReturnType<typeof getJBrowseLinkParams>> | undefined;
+let browserUnavailableReason: JBrowseUnavailableReason | undefined;
 let jbrowseConfig: Awaited<ReturnType<typeof getJBrowseConfig>> | undefined;
 let zoomedInLocation: string | null = null;
 
@@ -104,6 +110,9 @@ if (geneInfo) {
   try {
     browserLinkParams = await getJBrowseLinkParams(geneInfo.assemblyKey);
   } catch (err) {
+    if (isJBrowseUnavailableError(err)) {
+      browserUnavailableReason = err.reason;
+    }
     console.error("Error fetching JBrowse config:", err);
   }
 
@@ -115,6 +124,9 @@ if (geneInfo) {
         geneInfo.assemblyKey,
       );
     } catch (err) {
+      if (isJBrowseUnavailableError(err) && !browserUnavailableReason) {
+        browserUnavailableReason = err.reason;
+      }
       console.error("Error building JBrowse config:", err);
     }
   }
@@ -141,6 +153,7 @@ if (geneInfo) {
         phenotypes={phenotypes}
         homologs={homologs}
         browserLinkParams={browserLinkParams}
+        assemblyKey={geneInfo.assemblyKey}
         client:load
       >
         <div slot="jbrowse-genome-view">
@@ -158,12 +171,22 @@ if (geneInfo) {
                 Loading Genome Browser...
               </div>
             </JBrowseGenomeView>
+          ) : zoomedInLocation ? (
+            <GenomeBrowserNotice
+              title="Genome browser not ready for this version"
+              reloadHref={Astro.url.pathname + Astro.url.search}
+              message={
+                browserUnavailableReason === "no-tracks"
+                  ? "This version has no annotation or track in the genome browser yet."
+                  : "This version's assembly isn't in the genome browser yet. If the data was uploaded recently, it may still be processing."
+              }
+            />
           ) : (
-            <div class="w-full h-[300px] flex items-center justify-center text-neutral-400 italic bg-neutral-50 rounded-lg border border-dashed border-neutral-200">
-              {zoomedInLocation
-                ? "Failed to load the genome browser"
-                : "Genome browser unavailable for this gene"}
-            </div>
+            <GenomeBrowserNotice
+              title="Genome browser unavailable for this gene"
+              message={null}
+              showReload={false}
+            />
           )}
         </div>
       </GeneDetails>

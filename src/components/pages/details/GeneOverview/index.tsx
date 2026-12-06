@@ -17,6 +17,7 @@ type GeneOverviewProps = {
   geneInfo: GeneDetail;
   linkTemplates: GeneLinkTemplate[];
   browserLinkParams?: JBrowseLinkParams;
+  assemblyKey?: string;
 };
 
 const GeneOverview: React.FC<GeneOverviewProps> = ({
@@ -25,14 +26,19 @@ const GeneOverview: React.FC<GeneOverviewProps> = ({
   geneInfo,
   linkTemplates,
   browserLinkParams,
+  assemblyKey,
 }) => {
   const { seqname, start, end, id, mRNAs, CDS, proteins } = geneInfo;
   const genomicLocation = `${seqname}:${start}..${end}`;
 
-  const genomeBrowserHref =
-    browserLinkParams
-      ? `/genomebrowser/?loc=${genomicLocation}&assembly=${encodeURIComponent(browserLinkParams.assembly)}&tracks=${encodeURIComponent(browserLinkParams.tracks.join(","))}&tracklist=true`
-      : `/genomebrowser/?loc=${genomicLocation}`;
+  // Show the tracks when they are known. If only the assembly is known, still
+  // link to that assembly rather than dropping it: without `assembly` JBrowse2
+  // opens whatever the default session is, which is another version's genome.
+  const genomeBrowserHref = browserLinkParams
+    ? `/genomebrowser/?loc=${genomicLocation}&assembly=${encodeURIComponent(browserLinkParams.assembly)}&tracks=${encodeURIComponent(browserLinkParams.tracks.join(","))}&tracklist=true`
+    : assemblyKey
+      ? `/genomebrowser/?loc=${genomicLocation}&assembly=${encodeURIComponent(assemblyKey)}`
+      : undefined;
 
   const sequencesButtons = [
     {
@@ -91,12 +97,26 @@ const GeneOverview: React.FC<GeneOverviewProps> = ({
           </span>
           <div className="flex items-center gap-2">
             <Icon name="dns" className="text-neutral-400 text-xl" />
-            <a
-              href={genomeBrowserHref}
-              className="text-neutral-700 dark:text-neutral-300 hover:text-primary font-mono text-sm font-medium"
-            >
-              {genomicLocation}
-            </a>
+            {genomeBrowserHref ? (
+              <a
+                href={genomeBrowserHref}
+                title={
+                  browserLinkParams
+                    ? undefined
+                    : "No annotation or track in the genome browser yet; opening the genome only."
+                }
+                className="text-neutral-700 dark:text-neutral-300 hover:text-primary font-mono text-sm font-medium"
+              >
+                {genomicLocation}
+              </a>
+            ) : (
+              <span
+                title="This version's assembly isn't in the genome browser yet."
+                className="text-neutral-500 font-mono text-sm font-medium"
+              >
+                {genomicLocation}
+              </span>
+            )}
             <CopyButton icon content={genomicLocation} />
           </div>
         </div>

@@ -25,6 +25,7 @@ type GeneDetailsProps = {
   homologs: Homolog[];
   jbrowseGenomeView?: ReactNode;
   browserLinkParams?: JBrowseLinkParams;
+  assemblyKey?: string;
 };
 
 const GeneDetails: React.FC<GeneDetailsProps> = ({
@@ -36,6 +37,7 @@ const GeneDetails: React.FC<GeneDetailsProps> = ({
   homologs,
   jbrowseGenomeView,
   browserLinkParams,
+  assemblyKey,
 }) => {
   const communityPhenotypes =
     phenotypes === undefined
@@ -69,6 +71,7 @@ const GeneDetails: React.FC<GeneDetailsProps> = ({
         linkTemplates,
         geneInfo,
         browserLinkParams,
+        assemblyKey,
       },
     },
     {
