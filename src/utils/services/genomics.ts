@@ -23,20 +23,6 @@ type FetchVersionsResponse = {
   requestId: string;
 };
 
-type CreateVersionInput = {
-  name: string;
-};
-
-type CreateVersionResponse = {
-  data: {
-    id: string;
-    name: string;
-    createdAt: string;
-    createdBy: string;
-  };
-  requestId: string;
-};
-
 export type FileJobSummary = {
   id: number;
   type: string;
@@ -169,15 +155,6 @@ const genomicsService = (fetch: typeof apiFetch = apiFetch) => {
 
   const resolveVersion = createVersionResolver(fetchPublicVersions);
 
-  const createVersion = async (versionInput: CreateVersionInput) => {
-    return await fetch<CreateVersionResponse>("genomicsservice", "/versions", {
-      method: "POST",
-      body: {
-        ...versionInput,
-      },
-    });
-  };
-
   const fetchVersionDetail = async (version: string) => {
     return await fetch<FetchVersionDetailResponse>(
       "genomicsservice",
@@ -186,32 +163,6 @@ const genomicsService = (fetch: typeof apiFetch = apiFetch) => {
         query: {
           name: version,
         },
-      },
-    );
-  };
-
-  const deleteUploadFile = async (id: string) => {
-    return await fetch<{ data: FileJobSummary; requestId: string }>(
-      "genomicsservice",
-      `/upload-files/${id}`,
-      {
-        method: "DELETE",
-      },
-    );
-  };
-
-  const deleteVersion = async (version: string) => {
-    return await fetch<undefined>("genomicsservice", `/versions/${version}`, {
-      method: "DELETE",
-    });
-  };
-
-  const releaseVersion = async (version: string) => {
-    return await fetch<{ data: any; requestId: string }>(
-      "genomicsservice",
-      `/versions/${version}/release`,
-      {
-        method: "POST",
       },
     );
   };
@@ -276,11 +227,7 @@ const genomicsService = (fetch: typeof apiFetch = apiFetch) => {
 
   return {
     fetchPublicVersions,
-    createVersion,
     fetchVersionDetail,
-    deleteUploadFile,
-    deleteVersion,
-    releaseVersion,
     fetchGenes,
     fetchIBs,
     fetchOrthology,
