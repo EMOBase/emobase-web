@@ -13,6 +13,11 @@ COPY . .
 ENV NODE_OPTIONS="--max-old-space-size=4096"
 RUN npm run build
 
+# Drop dev-only packages before the runtime stage copies node_modules: the
+# icon generator (@material-symbols/svg-*), Storybook, prettier and the type
+# tools are build/development-only and only bloat the served image.
+RUN npm prune --omit=dev
+
 # Runtime Stage
 FROM node:22-slim AS runtime
 WORKDIR /app
