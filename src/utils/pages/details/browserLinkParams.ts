@@ -1,15 +1,16 @@
 import { getJbrowseConfigBaseUrl } from "@/utils/url";
+import { mainSpecies } from "@/utils/mainSpecies";
+import { getCurrentVersionName } from "@/utils/pages/details/currentVersion";
+import genomicsService from "@/utils/services/genomics";
 
-export type JBrowseLinkParams = {
+export type GenomeBrowserTarget = {
   assembly: string;
   tracks: string[];
   loc?: string;
 };
 
 export type JBrowseUnavailableReason =
-  | "no-assembly-key"
-  | "assembly-missing"
-  | "no-tracks";
+  "no-assembly-key" | "assembly-missing" | "no-tracks";
 
 /**
  * Raised when the selected version's assembly cannot be opened in the genome
@@ -18,11 +19,18 @@ export type JBrowseUnavailableReason =
  */
 export class JBrowseUnavailableError extends Error {
   readonly reason: JBrowseUnavailableReason;
+  /** The assembly key that was requested, when one was known. */
+  readonly assemblyKey?: string;
 
-  constructor(reason: JBrowseUnavailableReason, message: string) {
+  constructor(
+    reason: JBrowseUnavailableReason,
+    message: string,
+    assemblyKey?: string,
+  ) {
     super(message);
     this.name = "JBrowseUnavailableError";
     this.reason = reason;
+    this.assemblyKey = assemblyKey;
   }
 }
 
@@ -62,45 +70,86 @@ export const fetchJBrowseRawConfig = async (): Promise<JBrowseRawConfig> => {
 const toTrackId = (track: string | { configuration?: string }) =>
   typeof track === "string" ? track : track.configuration;
 
-export const getJBrowseLinkParams = async (
-  assemblyKey?: string,
-): Promise<JBrowseLinkParams> => {
-  if (!assemblyKey) {
-    throw new JBrowseUnavailableError(
-      "no-assembly-key",
-      "No assembly key is known for this gene.",
-    );
-  }
+const getDefaultSessionInit = (config: JBrowseRawConfig, assembly: string) =>
+  config.defaultSession?.views?.find((v) => v.init?.assembly === assembly)
+    ?.init;
 
-  const config = await fetchJBrowseRawConfig();
-
-  // The assembly must be this version's own. Never substitute the default
-  // session's first assembly: it belongs to a different version and shows the
-  // gene at coordinates from another genome.
-  const assembly = config.assemblies?.find((a) => a.name === assemblyKey)?.name;
-  if (!assembly) {
-    throw new JBrowseUnavailableError(
-      "assembly-missing",
-      `Assembly ${assemblyKey} is not present in the JBrowse2 config.`,
-    );
-  }
-
-  const view = config.defaultSession?.views?.find(
-    (v) => v.init?.assembly === assembly,
-  );
-  const tracks = (view?.init?.tracks || [])
+const getDefaultSessionTracks = (config: JBrowseRawConfig, assembly: string) =>
+  (getDefaultSessionInit(config, assembly)?.tracks || [])
     .map(toTrackId)
     .filter(
       (trackId): trackId is string =>
         !!trackId && !trackId.includes("ReferenceSequenceTrack"),
     );
 
-  if (tracks.length === 0) {
+/**
+ * The current version's main-species assembly key (`v<versionId>a<assemblyId>`).
+ * The genome browser config lists every assembly, so open the selected
+ * version's own genome instead of whatever the JBrowse default session points
+ * at. Returns undefined when the version has no assembly for the main species.
+ */
+export const getCurrentVersionAssemblyKey = async (): Promise<
+  string | undefined
+> => {
+  const version = await getCurrentVersionName();
+  if (!version) return undefined;
+
+  const { fetchVersionDetail } = genomicsService();
+  const detail = await fetchVersionDetail(version);
+  const assembly = detail.data.assemblies.find(
+    (item) => item.speciesCode === mainSpecies,
+  );
+  if (!assembly) return undefined;
+
+  return `v${detail.data.id}a${assembly.id}`;
+};
+
+const parseTrackList = (tracks: string) =>
+  tracks
+    .split(",")
+    .map((track) => track.trim())
+    .filter(Boolean);
+
+/**
+ * Resolve the assembly, default-session tracks and location a genome browser
+ * URL should open. URL params are overrides: `assembly` wins over the current
+ * version's main-species assembly, `tracks` wins over the config's default
+ * session, and `loc` wins over the config location.
+ */
+export const resolveGenomeBrowserTarget = async ({
+  assembly,
+  tracks,
+  loc,
+}: {
+  assembly?: string | null;
+  tracks?: string | null;
+  loc?: string | null;
+} = {}): Promise<GenomeBrowserTarget> => {
+  const assemblyKey = assembly || (await getCurrentVersionAssemblyKey());
+  if (!assemblyKey) {
     throw new JBrowseUnavailableError(
-      "no-tracks",
-      `Assembly ${assembly} has no annotation or track in the JBrowse2 config yet.`,
+      "no-assembly-key",
+      "No assembly key is known for this version.",
     );
   }
 
-  return { assembly, tracks, loc: view?.init?.loc };
+  const config = await fetchJBrowseRawConfig();
+
+  // Never substitute another assembly from the default session: it belongs to a
+  // different version and would show coordinates from another genome.
+  if (!config.assemblies?.some((item) => item.name === assemblyKey)) {
+    throw new JBrowseUnavailableError(
+      "assembly-missing",
+      `Assembly ${assemblyKey} is not present in the JBrowse2 config.`,
+      assemblyKey,
+    );
+  }
+
+  return {
+    assembly: assemblyKey,
+    tracks: tracks
+      ? parseTrackList(tracks)
+      : getDefaultSessionTracks(config, assemblyKey),
+    loc: loc || getDefaultSessionInit(config, assemblyKey)?.loc,
+  };
 };

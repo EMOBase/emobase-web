@@ -2,7 +2,6 @@ import { Icon } from "@/components/ui/icon";
 import GeneFavoriteMark from "@/components/common/GeneFavoriteMark";
 import CopyButton from "@/components/common/CopyButton";
 import { type GeneDetail } from "@/utils/services/genomics";
-import { type JBrowseLinkParams } from "@/utils/pages/details/browserLinkParams";
 
 import ViewSequencesButton from "./ViewSequencesButton";
 
@@ -16,7 +15,6 @@ type GeneOverviewProps = {
   gene: string;
   geneInfo: GeneDetail;
   linkTemplates: GeneLinkTemplate[];
-  browserLinkParams?: JBrowseLinkParams;
   assemblyKey?: string;
 };
 
@@ -25,20 +23,18 @@ const GeneOverview: React.FC<GeneOverviewProps> = ({
   gene,
   geneInfo,
   linkTemplates,
-  browserLinkParams,
   assemblyKey,
 }) => {
   const { seqname, start, end, id, mRNAs, CDS, proteins } = geneInfo;
   const genomicLocation = `${seqname}:${start}..${end}`;
 
-  // Show the tracks when they are known. If only the assembly is known, still
-  // link to that assembly rather than dropping it: without `assembly` JBrowse2
-  // opens whatever the default session is, which is another version's genome.
-  const genomeBrowserHref = browserLinkParams
-    ? `/genomebrowser/?loc=${genomicLocation}&assembly=${encodeURIComponent(browserLinkParams.assembly)}&tracks=${encodeURIComponent(browserLinkParams.tracks.join(","))}&tracklist=true`
-    : assemblyKey
-      ? `/genomebrowser/?loc=${genomicLocation}&assembly=${encodeURIComponent(assemblyKey)}`
-      : undefined;
+  // The genome browser page resolves the default tracks and location from
+  // config.json, so the gene link only has to pin the gene's own assembly and
+  // location. Without `assembly` JBrowse2 opens whatever the default session
+  // is, which is another version's genome.
+  const genomeBrowserHref = assemblyKey
+    ? `/genomebrowser?loc=${genomicLocation}&assembly=${encodeURIComponent(assemblyKey)}`
+    : undefined;
 
   const sequencesButtons = [
     {
@@ -100,11 +96,6 @@ const GeneOverview: React.FC<GeneOverviewProps> = ({
             {genomeBrowserHref ? (
               <a
                 href={genomeBrowserHref}
-                title={
-                  browserLinkParams
-                    ? undefined
-                    : "No annotation or track in the genome browser yet; opening the genome only."
-                }
                 className="text-neutral-700 dark:text-neutral-300 hover:text-primary font-mono text-sm font-medium"
               >
                 {genomicLocation}

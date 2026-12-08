@@ -4,56 +4,76 @@ import qs from "qs";
 import Layout from "@/layouts/default.astro";
 import GenomeBrowserNotice from "@/components/common/GenomeBrowserNotice";
 import { getEnv } from "@/utils/env";
-import { fetchJBrowseRawConfig } from "@/utils/pages/details/browserLinkParams";
+import {
+  isJBrowseUnavailableError,
+  resolveGenomeBrowserTarget,
+} from "@/utils/pages/details/browserLinkParams";
 
 const loc = Astro.url.searchParams.get("loc");
 const assembly = Astro.url.searchParams.get("assembly");
 const tracks = Astro.url.searchParams.get("tracks");
-const tracklist = Astro.url.searchParams.get("tracklist");
+const tracklist = Astro.url.searchParams.get("tracklist") ?? "true";
 
 const genomebrowserBaseUrl = getEnv("PUBLIC_UI_PAGE_GENOMEBROWSER");
 
+// The page owns the defaults: the current version's main-species assembly and
+// that assembly's default-session tracks/location from config.json. URL params
+// from a gene link override only the values they carry.
+//
 // config.json is rewritten by uploads. Check it server-side (bypassing every
-// cache) so a link to an assembly that does not exist yet shows a clear
-// message instead of JBrowse2's raw "assembly not found" dialog.
-let assemblyMissing = false;
-if (assembly) {
+// cache) so a link to an assembly that does not exist yet shows a clear message
+// instead of JBrowse2's raw "assembly not found" dialog.
+let target: Awaited<ReturnType<typeof resolveGenomeBrowserTarget>> | undefined;
+let missingAssembly: string | undefined;
+if (genomebrowserBaseUrl) {
   try {
-    const config = await fetchJBrowseRawConfig();
-    assemblyMissing = !(config.assemblies ?? []).some(
-      (item) => item.name === assembly,
-    );
+    target = await resolveGenomeBrowserTarget({ assembly, tracks, loc });
   } catch (err) {
-    // A config-fetch failure must not block the browser itself.
-    console.error("Failed to check the JBrowse2 config:", err);
+    if (isJBrowseUnavailableError(err) && err.reason === "assembly-missing") {
+      missingAssembly = err.assemblyKey ?? assembly ?? "this version";
+    }
+    // A config-fetch failure must not block the browser itself. Fall back to
+    // the URL parameters without resolved defaults.
+    console.error("Failed to resolve the genome browser target:", err);
   }
 }
 
-const getUrl = () => {
+const buildUrl = (params: Record<string, string | null | undefined>) => {
   if (!genomebrowserBaseUrl) return "";
+  const definedParams = Object.fromEntries(
+    Object.entries(params).filter(([, value]) => value != null),
+  );
   return `${genomebrowserBaseUrl}?${qs.stringify({
-    loc: loc,
-    assembly: assembly,
-    tracks: tracks,
-    tracklist: tracklist,
+    ...definedParams,
     // A fresh URL per page load: JBrowse2 then cannot reuse a cached config.
     config: "data/config.json?v=" + Date.now(),
   })}`;
 };
 
-const url = getUrl();
+const url = target
+  ? buildUrl({
+      loc: target.loc,
+      assembly: target.assembly,
+      tracks: target.tracks.length ? target.tracks.join(",") : undefined,
+      tracklist,
+    })
+  : buildUrl({ loc, assembly, tracks, tracklist });
 ---
 
 <Layout topbar={false} sidebarCollapsed className="p-0 md:p-0">
   {
-    !url ? (
+    !genomebrowserBaseUrl ? (
       <p class="p-6">Genome browser is not configured for this deployment.</p>
-    ) : assemblyMissing ? (
+    ) : missingAssembly ? (
       <div class="p-6">
         <GenomeBrowserNotice
           title="Genome browser not ready for this version"
           reloadHref={Astro.url.pathname + Astro.url.search}
-          message={`The assembly ${assembly} isn't in the genome browser yet. If it was uploaded recently, it may still be processing.`}
+          message={
+            assembly
+              ? `The assembly ${missingAssembly} isn't in the genome browser yet. If it was uploaded recently, it may still be processing.`
+              : "This version's assembly isn't in the genome browser yet. If it was uploaded recently, it may still be processing."
+          }
         />
       </div>
     ) : (

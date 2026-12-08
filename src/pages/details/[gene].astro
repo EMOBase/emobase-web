@@ -15,7 +15,6 @@ import GeneNotFound from "@/components/pages/details/GeneNotFound";
 import JBrowseGenomeView from "@/components/pages/details/GenomeBrowser/JBrowseGenomeView";
 import { type Homolog } from "@/components/pages/details/OrthologySection/types";
 import {
-  getJBrowseLinkParams,
   isJBrowseUnavailableError,
   type JBrowseUnavailableReason,
 } from "@/utils/pages/details/browserLinkParams";
@@ -40,8 +39,6 @@ let dsRNAs: Awaited<ReturnType<typeof fetchIBs>> = [];
 let phenotypes: Awaited<ReturnType<typeof fetchPhenotypesByGene>> = [];
 let homologs: Homolog[] = [];
 let linkTemplates: GeneLinkTemplate[] = [];
-let browserLinkParams:
-  Awaited<ReturnType<typeof getJBrowseLinkParams>> | undefined;
 let browserUnavailableReason: JBrowseUnavailableReason | undefined;
 let jbrowseConfig: Awaited<ReturnType<typeof getJBrowseConfig>> | undefined;
 let zoomedInLocation: string | null = null;
@@ -107,15 +104,6 @@ if (geneInfo) {
     console.error(" Error fetching gene link templates:", err);
   }
 
-  try {
-    browserLinkParams = await getJBrowseLinkParams(geneInfo.assemblyKey);
-  } catch (err) {
-    if (isJBrowseUnavailableError(err)) {
-      browserUnavailableReason = err.reason;
-    }
-    console.error("Error fetching JBrowse config:", err);
-  }
-
   zoomedInLocation = getZoomedInLocation(geneInfo);
   if (zoomedInLocation) {
     try {
@@ -124,7 +112,7 @@ if (geneInfo) {
         geneInfo.assemblyKey,
       );
     } catch (err) {
-      if (isJBrowseUnavailableError(err) && !browserUnavailableReason) {
+      if (isJBrowseUnavailableError(err)) {
         browserUnavailableReason = err.reason;
       }
       console.error("Error building JBrowse config:", err);
@@ -152,7 +140,6 @@ if (geneInfo) {
         dsRNAs={dsRNAs}
         phenotypes={phenotypes}
         homologs={homologs}
-        browserLinkParams={browserLinkParams}
         assemblyKey={geneInfo.assemblyKey}
         client:load
       >

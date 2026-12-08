@@ -13,7 +13,6 @@ import PublicationCRUD from "./PublicationCRUD";
 import PhenotypeCRUD from "./PhenotypeCRUD";
 import IBScreen from "./IBScreen";
 import { type ReactNode } from "react";
-import { type JBrowseLinkParams } from "@/utils/pages/details/browserLinkParams";
 import QueryProvider from "@/components/common/QueryProvider";
 
 type GeneDetailsProps = {
@@ -24,7 +23,6 @@ type GeneDetailsProps = {
   phenotypes: Phenotype[];
   homologs: Homolog[];
   jbrowseGenomeView?: ReactNode;
-  browserLinkParams?: JBrowseLinkParams;
   assemblyKey?: string;
 };
 
@@ -36,7 +34,6 @@ const GeneDetails: React.FC<GeneDetailsProps> = ({
   phenotypes,
   homologs,
   jbrowseGenomeView,
-  browserLinkParams,
   assemblyKey,
 }) => {
   const communityPhenotypes =
@@ -70,7 +67,6 @@ const GeneDetails: React.FC<GeneDetailsProps> = ({
         gene,
         linkTemplates,
         geneInfo,
-        browserLinkParams,
         assemblyKey,
       },
     },
