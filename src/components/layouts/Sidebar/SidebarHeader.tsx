@@ -18,8 +18,12 @@ import { useVersionStore } from "@/states/versionStore";
 import { withVersionOverride } from "@/utils/version";
 import ChristmasHat from "@/components/common/ChristmasHat";
 
-const isChristmasDay = (date: Date) =>
-  date.getMonth() === 11 && date.getDate() === 25;
+const isChristmasHoliday = (date: Date) => {
+  const month = date.getMonth();
+  const day = date.getDate();
+
+  return (month === 11 && day >= 24) || (month === 0 && day <= 6);
+};
 
 const CustomSidebarHeader: React.FC<SidebarProps> = ({
   logo,
@@ -38,7 +42,7 @@ const CustomSidebarHeader: React.FC<SidebarProps> = ({
   }, []);
 
   useEffect(() => {
-    setShowChristmasHat(isChristmasDay(new Date()));
+    setShowChristmasHat(isChristmasHoliday(new Date()));
   }, []);
 
   const isLogoCollapsed = forceCollapsed || state === "collapsed";
