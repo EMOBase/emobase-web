@@ -80,6 +80,7 @@ const helpDisabled = !hasFeature("helpPages");
 
 export const resourceItems: NavItem[] = [
   {
+    id: "API_DOCS",
     label: "API Docs",
     icon: "api",
     href: "/api-docs",
@@ -92,8 +93,10 @@ export const resourceItems: NavItem[] = [
     href: "/resources",
   },
   {
+    id: "HELP",
     label: "Help",
     icon: "quiz",
+    matchingHref: "/help",
     disabled: helpDisabled,
     children: [
       { label: "About", href: "/help/about" },
