@@ -16,6 +16,10 @@ import type { SidebarProps } from "./types";
 import genomicsService, { type VersionItem } from "@/utils/services/genomics";
 import { useVersionStore } from "@/states/versionStore";
 import { withVersionOverride } from "@/utils/version";
+import ChristmasHat from "@/components/common/ChristmasHat";
+
+const isChristmasDay = (date: Date) =>
+  date.getMonth() === 11 && date.getDate() === 25;
 
 const CustomSidebarHeader: React.FC<SidebarProps> = ({
   logo,
@@ -25,12 +29,19 @@ const CustomSidebarHeader: React.FC<SidebarProps> = ({
   const { state } = useSidebar();
   const [availableVersions, setAvailableVersions] = useState<VersionItem[]>([]);
   const [versionsLoading, setVersionsLoading] = useState(true);
+  const [showChristmasHat, setShowChristmasHat] = useState(false);
   const { selectedVersion, setSelectedVersion, hydrateFromCookie } =
     useVersionStore();
 
   useEffect(() => {
     hydrateFromCookie();
   }, []);
+
+  useEffect(() => {
+    setShowChristmasHat(isChristmasDay(new Date()));
+  }, []);
+
+  const isLogoCollapsed = forceCollapsed || state === "collapsed";
 
   const handleVersionChange = (version: string) => {
     setSelectedVersion(version);
@@ -89,12 +100,12 @@ const CustomSidebarHeader: React.FC<SidebarProps> = ({
           <a
             href={withVersionOverride("/")}
             className={twMerge(
-              "sidebar-logo cursor-pointer",
-              (forceCollapsed || state === "collapsed") &&
-                "[&_#logo]:size-8 [&_#logo]:rounded-lg",
+              "sidebar-logo relative inline-flex shrink-0 cursor-pointer",
+              isLogoCollapsed && "[&_#logo]:size-8 [&_#logo]:rounded-lg",
             )}
           >
             {logo}
+            {showChristmasHat && <ChristmasHat />}
           </a>
           <div
             className={twMerge(
