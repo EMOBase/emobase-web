@@ -268,7 +268,10 @@ function SidebarTrigger({
           data-slot="sidebar-trigger"
           variant="ghost"
           size="icon"
-          className={cn("size-7 hover:bg-sidebar-accent p-4", className)}
+          className={cn(
+            "size-7 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground p-4",
+            className,
+          )}
           onClick={(event) => {
             onClick?.(event);
             toggleSidebar();

@@ -39,7 +39,7 @@ const SidebarInner: React.FC<SidebarProps> = (props) => {
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel className="px-3 text-xs font-bold text-muted uppercase tracking-wider mb-3">
+          <SidebarGroupLabel className="px-3 text-xs font-bold text-sidebar-muted uppercase tracking-wider mb-3">
             Tools
           </SidebarGroupLabel>
           <SidebarGroupContent>
@@ -57,7 +57,7 @@ const SidebarInner: React.FC<SidebarProps> = (props) => {
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel className="px-3 text-xs font-bold text-muted uppercase tracking-wider mb-3">
+          <SidebarGroupLabel className="px-3 text-xs font-bold text-sidebar-muted uppercase tracking-wider mb-3">
             Resources
           </SidebarGroupLabel>
           <SidebarGroupContent>

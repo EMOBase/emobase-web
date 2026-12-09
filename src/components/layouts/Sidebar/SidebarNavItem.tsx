@@ -68,11 +68,11 @@ const SidebarNavItem: React.FC<SidebarNavItemProps> = ({
         {!isCollapsed && hasChildren && (
           <Icon
             name="keyboard_arrow_down"
-            className="text-lg text-neutral-500 transition-transform group-data-[state=closed]/collapsible:-rotate-90"
+            className="text-lg text-sidebar-muted transition-transform group-data-[state=closed]/collapsible:-rotate-90"
           />
         )}
         {item.external && (
-          <Icon name="open_in_new" className="text-lg text-neutral-500" />
+          <Icon name="open_in_new" className="text-lg text-sidebar-muted" />
         )}
       </a>
     </SidebarMenuButton>
@@ -176,7 +176,7 @@ const SidebarNavItem: React.FC<SidebarNavItemProps> = ({
                       <button
                         key={i}
                         onClick={action.onClick}
-                        className="opacity-0 group-hover/subitem:opacity-100 hover:bg-neutral-100 p-1 rounded-md transition-all size-6 flex items-center justify-center text-neutral-400 hover:text-neutral-600"
+                        className="opacity-0 group-hover/subitem:opacity-100 hover:bg-sidebar-accent p-1 rounded-md transition-all size-6 flex items-center justify-center text-sidebar-muted hover:text-sidebar-foreground"
                         title={action.tooltip}
                       >
                         <Icon name={action.icon} className="text-sm" />
@@ -186,7 +186,7 @@ const SidebarNavItem: React.FC<SidebarNavItemProps> = ({
                   {child.external && (
                     <Icon
                       name="open_in_new"
-                      className="absolute right-2 top-1/2 -translate-y-1/2 text-lg text-neutral-500"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-lg text-sidebar-muted"
                     />
                   )}
                 </SidebarMenuSubItem>

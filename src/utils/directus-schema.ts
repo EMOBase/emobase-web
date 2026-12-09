@@ -2,6 +2,7 @@ export interface Color {
 	/** @primaryKey */
 	id: number;
 	value?: string | null;
+	sidebar_style?: "default" | "fill" | null;
 }
 
 export interface Example {

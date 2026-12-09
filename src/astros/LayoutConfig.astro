@@ -1,8 +1,10 @@
 ---
 import { readSingleton } from "@directus/sdk";
 import { directus, getAssetUrl } from "@/utils/directus";
+import { mainSpecies } from "@/utils/mainSpecies";
 
 let directusColor = "#b45309";
+let sidebarStyle = "default";
 let faviconUrl = null;
 let siteTitle = "EMOBase";
 
@@ -10,6 +12,9 @@ try {
   const color = await directus.request(readSingleton("color"));
   if (color.value) {
     directusColor = color.value;
+  }
+  if (color.sidebar_style === "fill") {
+    sidebarStyle = "fill";
   }
 } catch (err) {
   console.error("[LayoutConfig] Error fetching theme color:", err);
@@ -30,6 +35,38 @@ try {
 const runtimeEnv = Object.fromEntries(
   Object.entries(process.env).filter(([key]) => key.startsWith("PUBLIC_")),
 );
+
+const tcasLogoYellow = "#f8b407";
+
+const sidebarOverrides =
+  sidebarStyle === "fill"
+    ? `
+    --sidebar: var(--primary-bold);
+    --sidebar-foreground: var(--primary-foreground);
+    --sidebar-title: ${
+      mainSpecies === "Tcas"
+        ? tcasLogoYellow
+        : "var(--primary-foreground)"
+    };
+    --sidebar-logo-bg: linear-gradient(
+      135deg,
+      color-mix(
+        in oklab,
+        var(--primary-light) 60%,
+        var(--primary-foreground) 40%
+      ) 0%,
+      var(--primary-foreground) 100%
+    );
+    --sidebar-logo-fg: var(--primary-bold);
+    --sidebar-accent: color-mix(in oklab, var(--primary-foreground) 14%, transparent);
+    --sidebar-accent-foreground: var(--primary-foreground);
+    --sidebar-active: color-mix(in oklab, var(--primary-foreground) 22%, transparent);
+    --sidebar-active-foreground: var(--primary-foreground);
+    --sidebar-border: color-mix(in oklab, var(--primary-foreground) 22%, transparent);
+    --sidebar-ring: color-mix(in oklab, var(--primary-foreground) 40%, transparent);
+    --sidebar-muted: color-mix(in oklab, var(--primary-foreground) 80%, transparent);
+  `
+    : "";
 ---
 
 <!-- Theme Setup -->{
@@ -48,6 +85,7 @@ const runtimeEnv = Object.fromEntries(
     --primary: color-mix(in oklab, ${directusColor} 80%, orange 20%);
     --primary-bold: ${directusColor};
     --primary-light: color-mix(in oklab, ${directusColor} 60%, orange 30%);
+    ${sidebarOverrides}
   }
 `}
 ></style>

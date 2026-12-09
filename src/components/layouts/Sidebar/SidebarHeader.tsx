@@ -89,7 +89,7 @@ const CustomSidebarHeader: React.FC<SidebarProps> = ({
           <a
             href={withVersionOverride("/")}
             className={twMerge(
-              "cursor-pointer",
+              "sidebar-logo cursor-pointer",
               (forceCollapsed || state === "collapsed") &&
                 "[&_#logo]:size-8 [&_#logo]:rounded-lg",
             )}
@@ -104,12 +104,12 @@ const CustomSidebarHeader: React.FC<SidebarProps> = ({
                 : "w-auto opacity-100 visible",
             )}
           >
-            <h1 className="text-text-main text-xl font-bold leading-tight tracking-tight font-display text-nowrap">
+            <h1 className="text-sidebar-title text-xl font-bold leading-tight tracking-tight font-display text-nowrap">
               {title}
             </h1>
             <div className="flex items-center gap-1 min-h-[1.25rem]">
               {versionsLoading ? (
-                <span className="text-muted text-xs font-normal">
+                <span className="text-sidebar-muted text-xs font-normal">
                   Loading...
                 </span>
               ) : availableVersions.length > 0 ? (
@@ -119,7 +119,7 @@ const CustomSidebarHeader: React.FC<SidebarProps> = ({
                 >
                   <SelectTrigger
                     size="sm"
-                    className="h-auto border-none bg-transparent !px-0 !py-0 text-muted text-xs font-normal shadow-none hover:text-foreground transition-colors [&_svg]:hidden"
+                    className="h-auto border-none bg-transparent !px-0 !py-0 text-sidebar-muted text-xs font-normal shadow-none hover:text-sidebar-foreground transition-colors [&_svg]:hidden"
                   >
                     <SelectValue placeholder="Select version" />
                   </SelectTrigger>
@@ -133,7 +133,7 @@ const CustomSidebarHeader: React.FC<SidebarProps> = ({
                   </SelectContent>
                 </Select>
               ) : (
-                <span className="text-muted text-xs font-normal">
+                <span className="text-sidebar-muted text-xs font-normal">
                   No versions
                 </span>
               )}
