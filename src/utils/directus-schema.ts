@@ -41,6 +41,7 @@ export interface Logo {
 	/** @primaryKey */
 	id: number;
 	image?: DirectusFile | string | null;
+	icon?: string | null;
 }
 
 export interface ResourceSection {

@@ -7,16 +7,16 @@ const root = join(__dirname, "..");
 
 const ICON_NAMES = [
   "account_tree", "add", "admin_panel_settings", "api", "arrow_back",
-  "attach_file", "biotech", "cancel", "check", "check_circle",
+  "attach_file", "biotech", "bug_report", "cancel", "check", "check_circle",
   "chevron_left", "chevron_right", "close", "code", "content_copy",
-  "dashboard", "data_object", "delete", "description", "dns", "done_all",
-  "download", "error", "filter_list", "fingerprint", "first_page",
-  "folder_open", "genetics", "group", "group_work", "help", "history_edu",
+  "cruelty_free", "dashboard", "data_object", "delete", "description", "dns", "done_all",
+  "download", "egg", "emoji_nature", "error", "filter_list", "fingerprint", "first_page",
+  "folder_open", "genetics", "group", "group_work", "help", "hive", "history_edu",
   "home", "image", "info", "keyboard_arrow_down", "keyboard_arrow_up",
-  "last_page", "lock", "logout", "menu_book", "open_in_new", "pest_control",
-  "photo_camera", "quiz", "remove", "schema", "science", "search",
-  "search_off", "settings", "star", "tab_search", "transform",
-  "view_timeline", "visibility", "visibility_off", "warning"
+  "last_page", "lock", "logout", "menu_book", "microbiology", "open_in_new", "owl",
+  "pest_control", "pest_control_rodent", "pets", "photo_camera", "quiz", "raven", "remove",
+  "schema", "science", "search", "search_off", "settings", "snail", "star",
+  "tab_search", "transform", "view_timeline", "visibility", "visibility_off", "warning"
 ];
 
 const WEIGHTS = [400, 500, 600, 700];
