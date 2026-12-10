@@ -108,7 +108,11 @@
     transparent
   );
   --sidebar-accent-foreground: oklch(0 0 0);
-  --sidebar-active: var(--color-orange-100);
+  --sidebar-active: color-mix(
+    in oklab,
+    var(--color-primary-light) 18%,
+    transparent
+  );
   --sidebar-active-foreground: var(--color-primary-bold);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
@@ -142,7 +146,11 @@
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.269 0 0);
   --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-active: oklch(0.488 0.243 264.376);
+  --sidebar-active: color-mix(
+    in oklab,
+    var(--color-primary-light) 22%,
+    transparent
+  );
   --sidebar-active-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
