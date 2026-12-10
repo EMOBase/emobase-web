@@ -7,6 +7,14 @@ import authAstro from "@zitadel/astro-auth";
 import tailwindcss from "@tailwindcss/vite";
 
 import node from "@astrojs/node";
+import { loadEnv } from "vite";
+
+import { BLAST_PATH, devBlastProxyTarget } from "./src/utils/blast";
+
+// Astro's defineConfig only accepts an object, so the env is loaded here
+// instead of in a config function. The dev proxy is the only consumer.
+const env = loadEnv(process.env.NODE_ENV ?? "development", process.cwd(), "");
+const blastProxyTarget = devBlastProxyTarget(env.PUBLIC_UI_PAGE_BLAST);
 
 // https://astro.build/config
 export default defineConfig({
@@ -34,6 +42,22 @@ export default defineConfig({
 
   vite: {
     plugins: [tailwindcss()],
+    // Dev only: `vite.server.proxy` is not part of `astro build`. Deployments
+    // get the same-origin /blast/ proxy from the species nginx. The dev proxy
+    // makes the BLAST iframe same-origin with this dev server, using the
+    // portal origin from PUBLIC_UI_PAGE_BLAST.
+    ...(blastProxyTarget
+      ? {
+          server: {
+            proxy: {
+              [BLAST_PATH]: {
+                target: blastProxyTarget,
+                changeOrigin: false, // keep Host = dev origin, like species nginx
+              },
+            },
+          },
+        }
+      : {}),
     optimizeDeps: {
       exclude: [
         "@jbrowse/core",

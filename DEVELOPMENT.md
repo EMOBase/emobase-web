@@ -17,7 +17,7 @@ PUBLIC_MAIN_SPECIES=Tcas
 PUBLIC_APIS_BASE_URL=http://localhost:9090/ibb/api
 PUBLIC_API_GENOMICS_SERVICE=http://localhost:9080/api/genomicsservice/v1
 PUBLIC_UI_PAGE_GENOMEBROWSER=http://localhost:9080/jbrowse/
-PUBLIC_UI_PAGE_BLAST=http://localhost:9090/blast/
+PUBLIC_UI_PAGE_BLAST=http://localhost:9080/blast/
 PUBLIC_UI_PAGE_ONTOSCOPE=http://localhost:9090/ibb/ontoscope
 PUBLIC_UI_PAGE_API_DOC=http://localhost:9090/ibb/swagger-ui/
 PUBLIC_DIRECTUS_URL=http://localhost:9090/ibb/directus
@@ -29,6 +29,12 @@ KEYCLOAK_ISSUER=http://localhost:8181/keycloak/realms/<species realm>
 KEYCLOAK_CLIENT_ID=<species client ID>
 KEYCLOAK_CLIENT_SECRET=<species client secret>
 ```
+
+`PUBLIC_UI_PAGE_BLAST` must be the absolute portal URL in development. The dev
+server proxies `/blast/` to that origin (see `astro.config.mjs`) and the BLAST
+page requests the same-origin `/blast/` path, so the results page can navigate
+the dev page to `/genomebrowser`. In a deployment, the species nginx provides
+the equivalent same-origin proxy.
 
 Read those values from the species checkout's `.env`:
 
