@@ -13,6 +13,9 @@ const loc = Astro.url.searchParams.get("loc");
 const assembly = Astro.url.searchParams.get("assembly");
 const tracks = Astro.url.searchParams.get("tracks");
 const tracklist = Astro.url.searchParams.get("tracklist") ?? "true";
+// Ad-hoc tracks from a link (currently the BLAST hit) travel as JBrowse2
+// sessionTracks JSON. Forward them unchanged to the embedded JBrowse2 URL.
+const sessionTracks = Astro.url.searchParams.get("sessionTracks");
 
 const genomebrowserBaseUrl = getEnv("PUBLIC_UI_PAGE_GENOMEBROWSER");
 
@@ -56,8 +59,9 @@ const url = target
       assembly: target.assembly,
       tracks: target.tracks.length ? target.tracks.join(",") : undefined,
       tracklist,
+      sessionTracks,
     })
-  : buildUrl({ loc, assembly, tracks, tracklist });
+  : buildUrl({ loc, assembly, tracks, tracklist, sessionTracks });
 ---
 
 <Layout topbar={false} sidebarCollapsed className="p-0 md:p-0">
