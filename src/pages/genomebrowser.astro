@@ -19,6 +19,14 @@ const sessionTracks = Astro.url.searchParams.get("sessionTracks");
 
 const genomebrowserBaseUrl = getEnv("PUBLIC_UI_PAGE_GENOMEBROWSER");
 
+// The portal's JBrowse2 config is shared by every species, so it cannot carry
+// a species theme. Serve a generated config from this deployment instead; the
+// portal iframe fetches it cross-origin and the endpoint sends CORS headers.
+const configUrl = new URL(
+  "/genomebrowser-config.json",
+  getEnv("PUBLIC_SERVER") || Astro.url.origin,
+);
+
 // The page owns the defaults: the current version's main-species assembly and
 // that assembly's default-session tracks/location from config.json. URL params
 // from a gene link override only the values they carry.
@@ -49,7 +57,7 @@ const buildUrl = (params: Record<string, string | null | undefined>) => {
   return `${genomebrowserBaseUrl}?${qs.stringify({
     ...definedParams,
     // A fresh URL per page load: JBrowse2 then cannot reuse a cached config.
-    config: "data/config.json?v=" + Date.now(),
+    config: `${configUrl.href}?v=${Date.now()}`,
   })}`;
 };
 
