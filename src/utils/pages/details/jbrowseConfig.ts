@@ -1,5 +1,4 @@
 import { type GeneDetail } from "@/utils/services/genomics";
-import configuration from "@/utils/config/genomebrowser/configuration.json";
 import { jbrowseBaseUrl } from "@/utils/url";
 import { isNotNull } from "@/utils/filterFn";
 import {
@@ -17,7 +16,6 @@ export type JBrowseConfig = {
       tracks: any[];
     } & typeof VIEW_SETTINGS;
   };
-  configuration: typeof configuration;
   location: string;
 };
 
@@ -193,7 +191,6 @@ export const buildJBrowseConfig = (
         ...VIEW_SETTINGS,
       },
     },
-    configuration,
     location: zoomedInLocationStr,
   };
 };
