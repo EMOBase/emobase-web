@@ -1,7 +1,7 @@
 import { Icon } from "@/components/ui/icon";
 import GeneFavoriteMark from "@/components/common/GeneFavoriteMark";
 import CopyButton from "@/components/common/CopyButton";
-import { type TriboliumGene } from "@/utils/services/geneService";
+import { type GeneDetail } from "@/utils/services/genomics";
 
 import ViewSequencesButton from "./ViewSequencesButton";
 
@@ -13,18 +13,28 @@ export type GeneLinkTemplate = {
 type GeneOverviewProps = {
   id: string;
   gene: string;
-  triboliumGene: TriboliumGene;
+  geneInfo: GeneDetail;
   linkTemplates: GeneLinkTemplate[];
+  assemblyKey?: string;
 };
 
 const GeneOverview: React.FC<GeneOverviewProps> = ({
   id: sectionId,
   gene,
-  triboliumGene,
+  geneInfo,
   linkTemplates,
+  assemblyKey,
 }) => {
-  const { seqname, start, end, id, mRNAs, CDS, proteins } = triboliumGene;
+  const { seqname, start, end, id, mRNAs, CDS, proteins } = geneInfo;
   const genomicLocation = `${seqname}:${start}..${end}`;
+
+  // The genome browser page resolves the default tracks and location from
+  // config.json, so the gene link only has to pin the gene's own assembly and
+  // location. Without `assembly` JBrowse2 opens whatever the default session
+  // is, which is another version's genome.
+  const genomeBrowserHref = assemblyKey
+    ? `/genomebrowser?loc=${genomicLocation}&assembly=${encodeURIComponent(assemblyKey)}`
+    : undefined;
 
   const sequencesButtons = [
     {
@@ -68,7 +78,11 @@ const GeneOverview: React.FC<GeneOverviewProps> = ({
             Gene Identifier
           </span>
           <div className="flex items-center gap-2">
-            <Icon name="fingerprint" className="text-neutral-400 text-xl" />
+            <Icon
+              name="fingerprint"
+              weight={700}
+              className="text-neutral-500 text-xl"
+            />
             <span className="font-mono text-sm font-medium text-neutral-700 dark:text-neutral-300">
               {gene}
             </span>
@@ -79,12 +93,21 @@ const GeneOverview: React.FC<GeneOverviewProps> = ({
           </span>
           <div className="flex items-center gap-2">
             <Icon name="dns" className="text-neutral-400 text-xl" />
-            <a
-              href={`/genomebrowser/?loc=${genomicLocation}`}
-              className="text-neutral-700 dark:text-neutral-300 hover:text-primary font-mono text-sm font-medium"
-            >
-              {genomicLocation}
-            </a>
+            {genomeBrowserHref ? (
+              <a
+                href={genomeBrowserHref}
+                className="text-neutral-700 dark:text-neutral-300 hover:text-primary font-mono text-sm font-medium"
+              >
+                {genomicLocation}
+              </a>
+            ) : (
+              <span
+                title="This version's assembly isn't in the genome browser yet."
+                className="text-neutral-500 font-mono text-sm font-medium"
+              >
+                {genomicLocation}
+              </span>
+            )}
             <CopyButton icon content={genomicLocation} />
           </div>
         </div>

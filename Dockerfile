@@ -1,5 +1,5 @@
 # Build Stage
-FROM node:20 AS build
+FROM node:22 AS build
 WORKDIR /app
 
 # Copy package files and install dependencies
@@ -13,8 +13,13 @@ COPY . .
 ENV NODE_OPTIONS="--max-old-space-size=4096"
 RUN npm run build
 
+# Drop dev-only packages before the runtime stage copies node_modules: the
+# icon generator (@material-symbols/svg-*), Storybook, prettier and the type
+# tools are build/development-only and only bloat the served image.
+RUN npm prune --omit=dev
+
 # Runtime Stage
-FROM node:20-slim AS runtime
+FROM node:22-slim AS runtime
 WORKDIR /app
 
 # Copy built files from the build stage
@@ -25,7 +30,6 @@ COPY --from=build /app/package.json ./package.json
 # Environment variables
 ENV HOST=0.0.0.0
 ENV PORT=8080
-ENV INTERNAL_API_NETWORKING=true
 EXPOSE 8080
 
 # Start the application

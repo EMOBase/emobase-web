@@ -2,6 +2,7 @@ export interface Color {
 	/** @primaryKey */
 	id: number;
 	value?: string | null;
+	sidebar_style?: "default" | "fill" | null;
 }
 
 export interface Example {
@@ -40,6 +41,7 @@ export interface Logo {
 	/** @primaryKey */
 	id: number;
 	image?: DirectusFile | string | null;
+	icon?: string | null;
 }
 
 export interface ResourceSection {

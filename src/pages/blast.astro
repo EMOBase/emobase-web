@@ -1,10 +1,20 @@
 ---
 import Layout from "@/layouts/default.astro";
+import { blastIframeUrl } from "@/utils/blast";
 import { getEnv } from "@/utils/env";
 
-const url = getEnv("PUBLIC_UI_PAGE_BLAST");
+// In dev the iframe uses the same-origin /blast/ path so it goes through the
+// Vite proxy; in deployments it keeps the configured public URL.
+const url = blastIframeUrl(
+  getEnv("PUBLIC_UI_PAGE_BLAST"),
+  import.meta.env.DEV,
+);
 ---
 
 <Layout topbar={false} sidebarCollapsed className="p-0 md:p-0">
-  <iframe src={url} width="100%" height="100%" allowfullscreen></iframe>
+  {url ? (
+    <iframe src={url} width="100%" height="100%" allowfullscreen></iframe>
+  ) : (
+    <p class="p-6">BLAST is not configured for this deployment.</p>
+  )}
 </Layout>

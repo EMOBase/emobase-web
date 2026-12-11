@@ -19,28 +19,28 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import { isPathActive } from "./constants";
 import type { NavItem } from "./types";
+import { withVersionOverride } from "@/utils/version";
 
 type SidebarNavItemProps = {
   item: NavItem;
   url: string;
   activeView?: string;
-  isLoading?: boolean;
 };
 
 const SidebarNavItem: React.FC<SidebarNavItemProps> = ({
   item,
   url,
   activeView,
-  isLoading,
 }) => {
   if (item.disabled) return null;
 
   const { state } = useSidebar();
   const hasChildren = item.children && item.children.length > 0;
   const isActive = item.id && activeView === item.id;
-  const hasActiveChild = (item?.children ?? []).some(
-    (child) => url === child.href,
+  const hasActiveChild = (item?.children ?? []).some((child) =>
+    isPathActive(url, child.href || ""),
   );
   const isCollapsed = state === "collapsed";
 
@@ -52,7 +52,7 @@ const SidebarNavItem: React.FC<SidebarNavItemProps> = ({
       isActive={isActive}
     >
       <a
-        href={item.href}
+        href={item.external ? item.href : withVersionOverride(item.href)}
         target={item.external ? "_blank" : "_self"}
         className="flex items-center cursor-pointer"
       >
@@ -68,11 +68,11 @@ const SidebarNavItem: React.FC<SidebarNavItemProps> = ({
         {!isCollapsed && hasChildren && (
           <Icon
             name="keyboard_arrow_down"
-            className="text-lg text-neutral-500 transition-transform group-data-[state=closed]/collapsible:-rotate-90"
+            className="text-lg text-sidebar-muted transition-transform group-data-[state=closed]/collapsible:-rotate-90"
           />
         )}
         {item.external && (
-          <Icon name="open_in_new" className="text-lg text-neutral-500" />
+          <Icon name="open_in_new" className="text-lg text-sidebar-muted" />
         )}
       </a>
     </SidebarMenuButton>
@@ -80,7 +80,7 @@ const SidebarNavItem: React.FC<SidebarNavItemProps> = ({
 
   if (isCollapsed && hasChildren) {
     return (
-      <SidebarMenuItem key={`${item.id ?? item.label} ${isLoading}`}>
+      <SidebarMenuItem key={`${item.id ?? item.label} ${hasActiveChild}`}>
         <DropdownMenu>
           <DropdownMenuTrigger render={navButton} />
           <DropdownMenuContent
@@ -97,7 +97,11 @@ const SidebarNavItem: React.FC<SidebarNavItemProps> = ({
                 key={child.href}
                 render={
                   <a
-                    href={child.href}
+                    href={
+                      child.external
+                        ? child.href
+                        : withVersionOverride(child.href)
+                    }
                     target={child.external ? "_blank" : "_self"}
                     className="flex items-center justify-between w-full"
                   >
@@ -137,7 +141,7 @@ const SidebarNavItem: React.FC<SidebarNavItemProps> = ({
 
   return (
     <Collapsible
-      key={`${item.id ?? item.label} ${isLoading}`}
+      key={`${item.id ?? item.label} ${hasActiveChild}`}
       asChild
       defaultOpen={hasActiveChild}
     >
@@ -151,9 +155,16 @@ const SidebarNavItem: React.FC<SidebarNavItemProps> = ({
                   key={child.href}
                   className="group/subitem relative"
                 >
-                  <SidebarMenuSubButton asChild isActive={url === child.href}>
+                  <SidebarMenuSubButton
+                    asChild
+                    isActive={isPathActive(url, child.href || "")}
+                  >
                     <a
-                      href={child.href}
+                      href={
+                        child.external
+                          ? child.href
+                          : withVersionOverride(child.href)
+                      }
                       target={child.external ? "_blank" : "_self"}
                       className="pr-6"
                     >
@@ -165,7 +176,7 @@ const SidebarNavItem: React.FC<SidebarNavItemProps> = ({
                       <button
                         key={i}
                         onClick={action.onClick}
-                        className="opacity-0 group-hover/subitem:opacity-100 hover:bg-neutral-100 p-1 rounded-md transition-all size-6 flex items-center justify-center text-neutral-400 hover:text-neutral-600"
+                        className="opacity-0 group-hover/subitem:opacity-100 hover:bg-sidebar-accent p-1 rounded-md transition-all size-6 flex items-center justify-center text-sidebar-muted hover:text-sidebar-foreground"
                         title={action.tooltip}
                       >
                         <Icon name={action.icon} className="text-sm" />
@@ -175,7 +186,7 @@ const SidebarNavItem: React.FC<SidebarNavItemProps> = ({
                   {child.external && (
                     <Icon
                       name="open_in_new"
-                      className="absolute right-2 top-1/2 -translate-y-1/2 text-lg text-neutral-500"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-lg text-sidebar-muted"
                     />
                   )}
                 </SidebarMenuSubItem>

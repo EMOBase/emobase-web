@@ -6,6 +6,8 @@ import {
   GitBranch,
   FolderOpen,
   ArrowRight,
+  Dna,
+  SquareCode,
 } from "lucide-react";
 import { twMerge } from "tailwind-merge";
 
@@ -32,7 +34,6 @@ const ToolCard: React.FC<ToolCardProps> = ({
 }) => (
   <div
     onClick={() => {
-      console.log("zo onClick");
       navigate(href);
     }}
     className={twMerge(
@@ -99,6 +100,13 @@ const ToolCards: React.FC = () => {
           color="bg-blue-50 text-blue-600"
         />
       )}
+      <ToolCard
+        href="/blast"
+        icon={<Dna size={28} />}
+        title="BLAST"
+        description="Search the genome for similar sequences and identify homologs with the integrated BLAST service."
+        color="bg-rose-50 text-rose-600"
+      />
       {hasFeature("ontologyViewer") && (
         <ToolCard
           href="/ontology"
@@ -106,6 +114,16 @@ const ToolCards: React.FC = () => {
           title="Ontology Viewer"
           description="Browse the Tribolium morphological ontology (TrOn) to understand phenotype classifications and relationships."
           color="bg-purple-50 text-purple-600"
+        />
+      )}
+      {hasFeature("apiDocs") && (
+        <ToolCard
+          href="/api-docs"
+          icon={<SquareCode size={28} />}
+          title="API Docs"
+          description="Explore the REST API documentation to access EMOBase data and integrate it into your own workflows."
+          color="bg-indigo-50 text-indigo-600"
+          buttonText="View API Docs"
         />
       )}
       <ToolCard

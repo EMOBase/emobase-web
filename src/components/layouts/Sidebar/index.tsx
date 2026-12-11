@@ -15,7 +15,7 @@ import type { SidebarProps } from "./types";
 
 const SidebarInner: React.FC<SidebarProps> = (props) => {
   const { url } = props;
-  const { homeItems, toolItems, resourceItems, activeView, isLoading } =
+  const { homeItems, toolItems, resourceItems, activeView } =
     useSidebarSections(url);
 
   return (
@@ -32,7 +32,6 @@ const SidebarInner: React.FC<SidebarProps> = (props) => {
                   item={item}
                   url={url}
                   activeView={activeView}
-                  isLoading={isLoading}
                 />
               ))}
             </SidebarMenu>
@@ -40,7 +39,7 @@ const SidebarInner: React.FC<SidebarProps> = (props) => {
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel className="px-3 text-xs font-bold text-muted uppercase tracking-wider mb-3">
+          <SidebarGroupLabel className="px-3 text-xs font-bold text-sidebar-muted uppercase tracking-wider mb-3">
             Tools
           </SidebarGroupLabel>
           <SidebarGroupContent>
@@ -51,7 +50,6 @@ const SidebarInner: React.FC<SidebarProps> = (props) => {
                   item={item}
                   url={url}
                   activeView={activeView}
-                  isLoading={isLoading}
                 />
               ))}
             </SidebarMenu>
@@ -59,7 +57,7 @@ const SidebarInner: React.FC<SidebarProps> = (props) => {
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel className="px-3 text-xs font-bold text-muted uppercase tracking-wider mb-3">
+          <SidebarGroupLabel className="px-3 text-xs font-bold text-sidebar-muted uppercase tracking-wider mb-3">
             Resources
           </SidebarGroupLabel>
           <SidebarGroupContent>
@@ -70,7 +68,6 @@ const SidebarInner: React.FC<SidebarProps> = (props) => {
                   item={item}
                   url={url}
                   activeView={activeView}
-                  isLoading={isLoading}
                 />
               ))}
             </SidebarMenu>

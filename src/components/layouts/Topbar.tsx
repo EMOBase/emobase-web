@@ -13,22 +13,28 @@ import { useSession } from "@/hooks/session/useSession";
 import SearchInput from "@/components/common/SearchInput";
 import { getEnv } from "@/utils/env";
 
-function getAvatarChars(name: string) {
-  const words = name.trim().split(" ");
+function getAvatarChars(value: string) {
+  const words = value.trim().split(/\s+/);
 
   if (words.length > 1) {
     return words[0][0] + words[1][0];
   }
 
-  if (words[0].length > 1) {
+  if (words[0]?.length > 1) {
     return words[0][0] + words[0][1];
   }
 
-  return words[0][0];
+  return words[0]?.[0] ?? "?";
 }
 
-const Topbar = ({ keycloakBaseUrl }: { keycloakBaseUrl: string }) => {
-  const { session, logout } = useSession();
+const Topbar = ({
+  keycloakBaseUrl,
+  keycloakRealm,
+}: {
+  keycloakBaseUrl: string;
+  keycloakRealm: string;
+}) => {
+  const { session, logout, canManageUsers } = useSession();
 
   return (
     <header className="h-16 border-b border-border-light bg-white/80 backdrop-blur-md px-10 flex items-center justify-between z-30 flex-shrink-0">
@@ -62,7 +68,7 @@ const Topbar = ({ keycloakBaseUrl }: { keycloakBaseUrl: string }) => {
               <DropdownMenuSeparator />
               <DropdownMenuGroup className="space-y-1 p-1">
                 <DropdownMenuItem
-                  render={<a href="/admin" />}
+                  render={<a href="/admin/review" />}
                   className="text-slate-600 gap-2 px-3 py-2"
                 >
                   <Icon name="dashboard" className="text-lg" />
@@ -86,24 +92,26 @@ const Topbar = ({ keycloakBaseUrl }: { keycloakBaseUrl: string }) => {
                     />
                   </span>
                 </DropdownMenuItem>
-                <DropdownMenuItem
-                  render={
-                    <a
-                      href={`${keycloakBaseUrl}/ibb/keycloak/admin/ibb/console/`}
-                      target="_blank"
-                    />
-                  }
-                  className="text-slate-600 gap-2 px-3 py-2"
-                >
-                  <Icon name="group" className="text-lg" />
-                  User Management
-                  <span className="flex-1 inline-flex justify-end">
-                    <Icon
-                      name="open_in_new"
-                      className="text-base text-slate-400"
-                    />
-                  </span>
-                </DropdownMenuItem>
+                {keycloakBaseUrl && keycloakRealm && canManageUsers && (
+                  <DropdownMenuItem
+                    render={
+                      <a
+                        href={`${keycloakBaseUrl}/keycloak/admin/${keycloakRealm}/console/`}
+                        target="_blank"
+                      />
+                    }
+                    className="text-slate-600 gap-2 px-3 py-2"
+                  >
+                    <Icon name="group" className="text-lg" />
+                    User Management
+                    <span className="flex-1 inline-flex justify-end">
+                      <Icon
+                        name="open_in_new"
+                        className="text-base text-slate-400"
+                      />
+                    </span>
+                  </DropdownMenuItem>
+                )}
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuGroup className="p-1">

@@ -22,7 +22,9 @@ export type NavItem = {
     | "BLAST"
     | "ID_CONVERTER"
     | "ONTOLOGY_VIEWER"
-    | "RESOURCES";
+    | "RESOURCES"
+    | "API_DOCS"
+    | "HELP";
   label: string;
   icon: IconName;
   href?: string;

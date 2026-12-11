@@ -2,51 +2,100 @@
 import qs from "qs";
 
 import Layout from "@/layouts/default.astro";
-import { mainSpecies } from "@/utils/mainSpecies";
+import GenomeBrowserNotice from "@/components/common/GenomeBrowserNotice";
 import { getEnv } from "@/utils/env";
+import {
+  isJBrowseUnavailableError,
+  resolveGenomeBrowserTarget,
+} from "@/utils/pages/details/browserLinkParams";
 
 const loc = Astro.url.searchParams.get("loc");
 const assembly = Astro.url.searchParams.get("assembly");
 const tracks = Astro.url.searchParams.get("tracks");
-const tracklist = Astro.url.searchParams.get("tracklist");
-const config = Astro.url.searchParams.get("config");
+const tracklist = Astro.url.searchParams.get("tracklist") ?? "true";
+// Ad-hoc tracks from a link (currently the BLAST hit) travel as JBrowse2
+// sessionTracks JSON. Forward them unchanged to the embedded JBrowse2 URL.
+const sessionTracks = Astro.url.searchParams.get("sessionTracks");
 
 const genomebrowserBaseUrl = getEnv("PUBLIC_UI_PAGE_GENOMEBROWSER");
 
-const getUrl = () => {
-  let defaultValues: Record<string, string> = {};
+// The portal's JBrowse2 config is shared by every species, so it cannot carry
+// a species theme. Serve a generated config from this deployment instead; the
+// portal iframe fetches it cross-origin and the endpoint sends CORS headers.
+const configUrl = new URL(
+  "/genomebrowser-config.json",
+  getEnv("PUBLIC_SERVER") || Astro.url.origin,
+);
 
-  if (mainSpecies === "Tcas") {
-    if (loc) {
-      defaultValues = {
-        assembly: "Tcas5.2",
-        tracks: "tcas5_iBeetle.sorted.gff,tcas5_ncbi.sorted.gff,ib.sorted.gff",
-        tracklist: "true",
-      };
+// The page owns the defaults: the current version's main-species assembly and
+// that assembly's default-session tracks/location from config.json. URL params
+// from a gene link override only the values they carry.
+//
+// config.json is rewritten by uploads. Check it server-side (bypassing every
+// cache) so a link to an assembly that does not exist yet shows a clear message
+// instead of JBrowse2's raw "assembly not found" dialog.
+let target: Awaited<ReturnType<typeof resolveGenomeBrowserTarget>> | undefined;
+let missingAssembly: string | undefined;
+if (genomebrowserBaseUrl) {
+  try {
+    target = await resolveGenomeBrowserTarget({ assembly, tracks, loc });
+  } catch (err) {
+    if (isJBrowseUnavailableError(err) && err.reason === "assembly-missing") {
+      missingAssembly = err.assemblyKey ?? assembly ?? "this version";
     }
-  } else if (!loc) {
-    defaultValues = {
-      config: "data/config.json",
-    };
-  } else {
-    defaultValues = {
-      assembly: "genomic.fna",
-      tracks: "genomic.sorted.gff",
-      tracklist: "true",
-      config: "data/config.json",
-    };
+    // A config-fetch failure must not block the browser itself. Fall back to
+    // the URL parameters without resolved defaults.
+    console.error("Failed to resolve the genome browser target:", err);
   }
+}
 
+const buildUrl = (params: Record<string, string | null | undefined>) => {
+  if (!genomebrowserBaseUrl) return "";
+  const definedParams = Object.fromEntries(
+    Object.entries(params).filter(([, value]) => value != null),
+  );
   return `${genomebrowserBaseUrl}?${qs.stringify({
-    loc: loc,
-    assembly: assembly ?? defaultValues.assembly,
-    tracks: tracks ?? defaultValues.tracks,
-    tracklist: tracklist ?? defaultValues.tracklist,
-    config: config ?? defaultValues.config,
+    ...definedParams,
+    // A fresh URL per page load: JBrowse2 then cannot reuse a cached config.
+    config: `${configUrl.href}?v=${Date.now()}`,
   })}`;
 };
+
+const url = target
+  ? buildUrl({
+      loc: target.loc,
+      assembly: target.assembly,
+      tracks: target.tracks.length ? target.tracks.join(",") : undefined,
+      tracklist,
+      sessionTracks,
+    })
+  : buildUrl({ loc, assembly, tracks, tracklist, sessionTracks });
 ---
 
 <Layout topbar={false} sidebarCollapsed className="p-0 md:p-0">
-  <iframe src={getUrl()} width="100%" height="100%" allowfullscreen></iframe>
+  {
+    !genomebrowserBaseUrl ? (
+      <p class="p-6">Genome browser is not configured for this deployment.</p>
+    ) : missingAssembly ? (
+      <div class="p-6">
+        <GenomeBrowserNotice
+          title="Genome browser not ready for this version"
+          reloadHref={Astro.url.pathname + Astro.url.search}
+          message={
+            assembly
+              ? `The assembly ${missingAssembly} isn't in the genome browser yet. If it was uploaded recently, it may still be processing.`
+              : "This version's assembly isn't in the genome browser yet. If it was uploaded recently, it may still be processing."
+          }
+        />
+      </div>
+    ) : (
+      <iframe
+        src={url}
+        width="100%"
+        height="100%"
+        allowfullscreen
+        title="Genome browser"
+      />
+    )
+  }
 </Layout>
