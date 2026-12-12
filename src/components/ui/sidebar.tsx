@@ -256,32 +256,41 @@ function Sidebar({
 function SidebarTrigger({
   className,
   onClick,
+  tooltip = true,
   ...props
-}: React.ComponentProps<typeof Button>) {
+}: React.ComponentProps<typeof Button> & { tooltip?: boolean }) {
   const { state, toggleSidebar } = useSidebar();
+
+  const trigger = (
+    <Button
+      data-sidebar="trigger"
+      data-slot="sidebar-trigger"
+      variant="ghost"
+      size="icon"
+      className={cn(
+        "size-7 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground p-4",
+        className,
+      )}
+      onClick={(event) => {
+        onClick?.(event);
+        toggleSidebar();
+      }}
+      {...props}
+    >
+      <PanelLeftIcon />
+      <span className="sr-only">Toggle Sidebar</span>
+    </Button>
+  );
+
+  // The mobile trigger keeps focus after the sheet closes (Base UI restores it
+  // to the opener), which would leave a focus-triggered tooltip stuck open.
+  if (!tooltip) {
+    return trigger;
+  }
 
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          data-sidebar="trigger"
-          data-slot="sidebar-trigger"
-          variant="ghost"
-          size="icon"
-          className={cn(
-            "size-7 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground p-4",
-            className,
-          )}
-          onClick={(event) => {
-            onClick?.(event);
-            toggleSidebar();
-          }}
-          {...props}
-        >
-          <PanelLeftIcon />
-          <span className="sr-only">Toggle Sidebar</span>
-        </Button>
-      </TooltipTrigger>
+      <TooltipTrigger asChild>{trigger}</TooltipTrigger>
       <TooltipContent side="right" align="center">
         {state === "collapsed" ? "Expand" : "Collapse"}
       </TooltipContent>

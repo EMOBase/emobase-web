@@ -40,4 +40,9 @@ export type SidebarProps = {
   logo?: React.ReactNode;
   title?: React.ReactNode;
   forceCollapsed?: boolean;
+  /**
+   * Render the mobile hamburger that opens the sheet. It sits in the topbar's
+   * left gutter, so pages without a topbar (`topbar={false}`) pass `false`.
+   */
+  mobileTrigger?: boolean;
 };

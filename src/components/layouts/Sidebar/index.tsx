@@ -7,6 +7,7 @@ import {
   SidebarGroupLabel,
   SidebarGroupContent,
   SidebarMenu,
+  SidebarTrigger,
 } from "@/components/ui/sidebar";
 import SidebarHeader from "./SidebarHeader";
 import SidebarNavItem from "./SidebarNavItem";
@@ -86,6 +87,17 @@ const ThisSidebar: React.FC<SidebarProps> = (props) => {
       open={props.forceCollapsed ? false : open}
       onOpenChange={setOpen}
     >
+      {/*
+        The desktop sidebar is hidden below md, so the sheet it opens needs a
+        trigger that lives outside it. It sits in the topbar's left gutter, so
+        pages without a topbar do not render it.
+      */}
+      {props.mobileTrigger !== false && (
+        <SidebarTrigger
+          tooltip={false}
+          className="md:hidden fixed top-3.5 left-3 z-40"
+        />
+      )}
       <SidebarInner {...props} />
     </SidebarProvider>
   );

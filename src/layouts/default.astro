@@ -53,6 +53,7 @@ const { className, topbar = true, sidebarCollapsed = false } = Astro.props;
       <Sidebar
         url={url}
         forceCollapsed={sidebarCollapsed}
+        mobileTrigger={topbar}
         client:load
         transition:persist
       >
