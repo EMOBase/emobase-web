@@ -185,7 +185,7 @@ const SearchInput = ({
                 />
               ) : (
                 <InputGroupInput
-                  className="rounded-md w-full min-w-0 @3xl/page:w-90 px-3 py-2"
+                  className="rounded-md w-full min-w-0 @2xl/page:w-90 px-3 py-2"
                   placeholder={placeholder}
                   autoFocus={autoFocus}
                   value={searchValue}

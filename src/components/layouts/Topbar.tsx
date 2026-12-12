@@ -63,7 +63,7 @@ const Topbar = ({
       <div></div>
 
       <div className="flex items-center gap-2 md:gap-5 min-w-0">
-        <div className="hidden @3xl/page:block">
+        <div className="hidden @2xl/page:block">
           <SearchInput size="small" />
         </div>
 
@@ -71,7 +71,7 @@ const Topbar = ({
           type="button"
           variant="ghost"
           size="icon"
-          className="@3xl/page:hidden rounded-full"
+          className="@2xl/page:hidden rounded-full"
           aria-label="Search"
           onClick={() => setMobileSearchOpen(true)}
         >
@@ -164,7 +164,7 @@ const Topbar = ({
       </div>
 
       {mobileSearchOpen && (
-        <div className="@3xl/page:hidden absolute inset-0 z-10 flex items-center gap-2 bg-white px-4">
+        <div className="@2xl/page:hidden absolute inset-0 z-10 flex items-center gap-2 bg-white px-4">
           <SearchInput size="small" autoFocus className="flex-1 min-w-0" />
           <Button
             type="button"
