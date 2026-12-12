@@ -11,9 +11,9 @@ const Hero = ({ title, description, examples }: HeroProps) => {
   const titleLines = title.split("\n");
 
   return (
-    <section className="flex flex-col items-center justify-center text-center gap-8 px-4 pt-8 pb-4 md:p-16 lg:p-24 xl:p-32">
+    <section className="flex flex-col items-center justify-center text-center gap-8 px-4 pt-8 pb-4 @3xl/page:p-16 @3xl/page:lg:p-24 @3xl/page:xl:p-32">
       <div className="flex flex-col items-center gap-4 max-w-3xl">
-        <h1 className="text-3xl md:text-6xl font-bold tracking-tight break-words text-transparent bg-clip-text bg-gradient-to-r from-primary-bold to-primary-light font-display">
+        <h1 className="text-3xl @3xl/page:text-6xl font-bold tracking-tight break-words text-transparent bg-clip-text bg-gradient-to-r from-primary-bold to-primary-light font-display">
           {titleLines[0]}
           <br />
           {titleLines.slice(1).map((line) => (
@@ -24,19 +24,19 @@ const Hero = ({ title, description, examples }: HeroProps) => {
           ))}
         </h1>
         {description ? (
-          <p className="text-slate-500 text-base md:text-xl max-w-3xl font-light md:min-h-10 flex items-center">
+          <p className="text-slate-500 text-base @3xl/page:text-xl max-w-3xl font-light @3xl/page:min-h-10 flex items-center">
             {description}
           </p>
         ) : (
-          <div className="hidden md:block h-10" />
+          <div className="hidden @3xl/page:block h-10" />
         )}
       </div>
 
-      <div className="relative group w-[calc(100%+2rem)] md:w-full max-w-3xl">
+      <div className="relative group w-[calc(100%+2rem)] @3xl/page:w-full max-w-3xl">
         <div className="absolute inset-0 bg-gradient-to-r from-orange-200 to-amber-200 rounded-2xl blur-xl opacity-20 group-hover:opacity-30 transition-opacity pointer-events-none"></div>
         <SearchInput
           size="big"
-          className="relative bg-white max-w-[45rem] mx-auto p-2 rounded-xl md:rounded-2xl shadow-soft border border-slate-200 focus-within:ring-2 focus-within:ring-primary/20 transition-all"
+          className="relative bg-white max-w-[45rem] mx-auto p-2 rounded-xl @3xl/page:rounded-2xl shadow-soft border border-slate-200 focus-within:ring-2 focus-within:ring-primary/20 transition-all"
         />
         {examples.length > 0 && (
           <div className="flex flex-wrap items-center justify-center gap-2 mt-4 text-xs text-slate-500">

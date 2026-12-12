@@ -12,7 +12,7 @@ const Footer: React.FC<FooterProps> = ({ aboutTheData }) => {
 
   return (
     <footer className="mt-12 pt-12 border-t border-slate-200">
-      <div className="flex flex-col md:flex-row gap-10 items-start justify-between">
+      <div className="flex flex-col @3xl/page:flex-row gap-10 items-start justify-between">
         <div className="max-w-2xl">
           <h4 className="font-bold text-slate-900 mb-2 text-sm uppercase tracking-wide">
             About the Data
@@ -38,10 +38,10 @@ const Footer: React.FC<FooterProps> = ({ aboutTheData }) => {
           </div>
         </div>
       </div>
-      <div className="mt-8 md:mt-12 flex flex-col-reverse gap-2 md:flex-row md:items-center md:justify-between md:gap-0 text-xs text-slate-400">
+      <div className="mt-8 @3xl/page:mt-12 flex flex-col-reverse gap-2 @3xl/page:flex-row @3xl/page:items-center @3xl/page:justify-between @3xl/page:gap-0 text-xs text-slate-400">
         <p>© 2026 Universitätsmedizin Göttingen. All rights reserved.</p>
         {hasFeature("helpPages") && (
-          <div className="flex flex-wrap md:flex-nowrap gap-4">
+          <div className="flex flex-wrap @3xl/page:flex-nowrap gap-4">
             <a className="hover:text-slate-600" href="/help/about">
               About
             </a>

@@ -60,7 +60,7 @@ const { className, topbar = true, sidebarCollapsed = false } = Astro.props;
         client:load
         transition:persist
       />
-      <div class="flex-1 flex flex-col min-w-0">
+      <div class="flex-1 flex flex-col min-w-0 @container/page">
         {topbar && (
           <Topbar
             keycloakBaseUrl={keycloakBaseUrl}
@@ -70,7 +70,7 @@ const { className, topbar = true, sidebarCollapsed = false } = Astro.props;
         )}
         <main
           class={twMerge(
-            "flex-1 min-w-0 overflow-y-auto scroll-smooth p-6 md:p-10 scroll-p-6 md:scroll-p-10",
+            "flex-1 min-w-0 overflow-y-auto scroll-smooth p-6 @3xl/page:p-10 scroll-p-6 @3xl/page:scroll-p-10",
             className,
           )}
         >
