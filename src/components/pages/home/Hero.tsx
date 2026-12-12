@@ -11,7 +11,7 @@ const Hero = ({ title, description, examples }: HeroProps) => {
   const titleLines = title.split("\n");
 
   return (
-    <section className="flex flex-col items-center justify-center text-center gap-8 px-4 pt-8 pb-4 @3xl/page:p-16 @3xl/page:lg:p-24 @3xl/page:xl:p-32">
+    <section className="flex flex-col items-center justify-center text-center gap-8 px-4 pt-8 pb-4 @2xl/page:px-6 @2xl/page:pt-10 @2xl/page:pb-6 @3xl/page:p-16 @3xl/page:lg:p-24 @3xl/page:xl:p-32">
       <div className="flex flex-col items-center gap-4 max-w-3xl">
         <h1 className="text-3xl @2xl/page:text-[2.5rem] @2xl/page:leading-[1.1] @3xl/page:text-6xl @3xl/page:leading-none font-bold tracking-tight break-words text-transparent bg-clip-text bg-gradient-to-r from-primary-bold to-primary-light font-display">
           {titleLines[0]}
