@@ -32,11 +32,11 @@ const Hero = ({ title, description, examples }: HeroProps) => {
         )}
       </div>
 
-      <div className="relative group w-[calc(100%+2rem)] @3xl/page:w-full max-w-3xl">
+      <div className="relative group w-[calc(100%+2rem)] @2xl/page:w-full max-w-3xl">
         <div className="absolute inset-0 bg-gradient-to-r from-orange-200 to-amber-200 rounded-2xl blur-xl opacity-20 group-hover:opacity-30 transition-opacity pointer-events-none"></div>
         <SearchInput
           size="big"
-          className="relative bg-white max-w-[45rem] mx-auto p-2 rounded-xl @3xl/page:rounded-2xl shadow-soft border border-slate-200 focus-within:ring-2 focus-within:ring-primary/20 transition-all"
+          className="relative bg-white max-w-[45rem] mx-auto p-2 rounded-xl @2xl/page:rounded-2xl shadow-soft border border-slate-200 focus-within:ring-2 focus-within:ring-primary/20 transition-all"
         />
         {examples.length > 0 && (
           <div className="flex flex-wrap items-center justify-center gap-2 mt-4 text-xs text-slate-500">

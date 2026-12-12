@@ -117,7 +117,7 @@ const SearchInput = ({
         title="Search instruction"
         className={cn(
           "text-slate-400 hover:text-slate-600 shrink-0",
-          size === "big" ? "size-9 @3xl/page:size-10" : "size-8",
+          size === "big" ? "size-9 @2xl/page:size-10" : "size-8",
         )}
       >
         <Icon name="help" className={size === "big" ? "text-2xl" : "text-xl"} />
@@ -127,7 +127,7 @@ const SearchInput = ({
     <button
       className={cn(
         "pointer-events-none",
-        size === "big" ? "size-9 @3xl/page:size-10" : "size-8",
+        size === "big" ? "size-9 @2xl/page:size-10" : "size-8",
       )}
     />
   );
@@ -160,7 +160,7 @@ const SearchInput = ({
           {size === "big" ? (
             <Icon
               name="search"
-              className="hidden @3xl/page:inline-flex text-2xl text-slate-400 ml-4 shrink-0"
+              className="hidden @2xl/page:inline-flex text-2xl text-slate-400 ml-4 shrink-0"
             />
           ) : (
             <InputGroupAddon>
@@ -177,7 +177,7 @@ const SearchInput = ({
                   autoComplete="off"
                   autoCorrect="off"
                   placeholder={placeholder}
-                  className="block w-full px-3 @3xl/page:px-4 py-3 bg-transparent border-none text-slate-800 placeholder-slate-400 focus:ring-0 text-base @3xl/page:text-lg outline-none"
+                  className="block w-full px-3 @2xl/page:px-4 py-3 bg-transparent border-none text-slate-800 placeholder-slate-400 focus:ring-0 text-base @2xl/page:text-lg outline-none"
                   autoFocus={autoFocus}
                   value={searchValue}
                   onChange={handleInputChange}
@@ -199,17 +199,17 @@ const SearchInput = ({
           {/* Suffix: Spinner, Help, and Search Button */}
           {size === "big" ? (
             <div className="flex items-center gap-1 pr-1 shrink-0">
-              <div className="flex items-center justify-center size-9 @3xl/page:size-10 shrink-0">
+              <div className="flex items-center justify-center size-9 @2xl/page:size-10 shrink-0">
                 {loading ? <Spinner className="size-5" /> : helpButton}
               </div>
               <Button
                 type="submit"
                 variant="primary"
                 aria-label="Search"
-                className="px-3.5 @3xl/page:px-8 font-bold rounded-lg @3xl/page:rounded-xl h-12"
+                className="px-3.5 @2xl/page:px-8 font-bold rounded-lg @2xl/page:rounded-xl h-12"
               >
-                <span className="hidden @3xl/page:inline">Search</span>
-                <Icon name="search" className="@3xl/page:hidden text-xl" />
+                <span className="hidden @2xl/page:inline">Search</span>
+                <Icon name="search" className="@2xl/page:hidden text-xl" />
               </Button>
             </div>
           ) : (
