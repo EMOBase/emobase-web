@@ -37,13 +37,13 @@ const ToolCard: React.FC<ToolCardProps> = ({
       navigate(href);
     }}
     className={twMerge(
-      "cursor-pointer group bg-white p-8 rounded-2xl border border-slate-100 shadow-card transition-all duration-300",
+      "cursor-pointer group bg-white p-6 sm:p-8 rounded-2xl border border-slate-100 shadow-card transition-all duration-300",
       "[&:hover:not(:has(a:hover))]:shadow-xl [&:hover:not(:has(a:hover))]:shadow-orange-500/5 [&:hover:not(:has(a:hover))]:border-primary/30",
       "[&:hover:not(:has(a:hover))>#hover-text]:opacity-100 [&:hover:not(:has(a:hover))>#hover-text]:translate-x-0",
     )}
   >
     <div
-      className={`size-14 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 ${color}`}
+      className={`size-12 sm:size-14 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 ${color}`}
     >
       {icon}
     </div>
@@ -53,7 +53,7 @@ const ToolCard: React.FC<ToolCardProps> = ({
     <p className="text-slate-500 leading-relaxed">{description}</p>
     <div
       id="hover-text"
-      className="mt-6 flex items-center text-sm font-bold text-primary opacity-0 transition-opacity -translate-x-2"
+      className="mt-6 flex items-center text-sm font-bold text-primary opacity-0 transition-opacity -translate-x-2 max-sm:opacity-100 max-sm:translate-x-0"
     >
       {buttonText} <ArrowRight size={16} className="ml-1" />
     </div>

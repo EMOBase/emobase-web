@@ -38,10 +38,10 @@ const Footer: React.FC<FooterProps> = ({ aboutTheData }) => {
           </div>
         </div>
       </div>
-      <div className="mt-12 flex items-center justify-between text-xs text-slate-400">
+      <div className="mt-8 sm:mt-12 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-0 text-xs text-slate-400">
         <p>© 2026 Universitätsmedizin Göttingen. All rights reserved.</p>
         {hasFeature("helpPages") && (
-          <div className="flex gap-4">
+          <div className="flex flex-wrap sm:flex-nowrap gap-4">
             <a className="hover:text-slate-600" href="/help/about">
               About
             </a>

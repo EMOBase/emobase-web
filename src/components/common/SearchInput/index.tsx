@@ -32,6 +32,7 @@ export interface SearchInputProps {
   placeholder?: string;
   className?: string;
   initialValue?: string;
+  autoFocus?: boolean;
 }
 
 const SearchInput = ({
@@ -39,6 +40,7 @@ const SearchInput = ({
   placeholder = "Search for gene IDs or phenotypes...",
   className,
   initialValue = "",
+  autoFocus = false,
 }: SearchInputProps) => {
   const { suggest } = useService(genomicsService);
   const [searchValue, setSearchValue] = useState(initialValue);
@@ -115,7 +117,7 @@ const SearchInput = ({
         title="Search instruction"
         className={cn(
           "text-slate-400 hover:text-slate-600 shrink-0",
-          size === "big" ? "size-10" : "size-8",
+          size === "big" ? "size-9 sm:size-10" : "size-8",
         )}
       >
         <Icon name="help" className={size === "big" ? "text-2xl" : "text-xl"} />
@@ -125,7 +127,7 @@ const SearchInput = ({
     <button
       className={cn(
         "pointer-events-none",
-        size === "big" ? "size-10" : "size-8",
+        size === "big" ? "size-9 sm:size-10" : "size-8",
       )}
     />
   );
@@ -158,7 +160,7 @@ const SearchInput = ({
           {size === "big" ? (
             <Icon
               name="search"
-              className="text-2xl text-slate-400 ml-4 shrink-0"
+              className="hidden sm:inline-flex text-2xl text-slate-400 ml-4 shrink-0"
             />
           ) : (
             <InputGroupAddon>
@@ -175,15 +177,17 @@ const SearchInput = ({
                   autoComplete="off"
                   autoCorrect="off"
                   placeholder={placeholder}
-                  className="block w-full px-4 py-3 bg-transparent border-none text-slate-800 placeholder-slate-400 focus:ring-0 text-lg outline-none"
+                  className="block w-full px-3 sm:px-4 py-3 bg-transparent border-none text-slate-800 placeholder-slate-400 focus:ring-0 text-base sm:text-lg outline-none"
+                  autoFocus={autoFocus}
                   value={searchValue}
                   onChange={handleInputChange}
                   onKeyDown={handleKeyDown}
                 />
               ) : (
                 <InputGroupInput
-                  className="rounded-md w-90 px-3 py-2"
+                  className="rounded-md w-full min-w-0 sm:w-90 px-3 py-2"
                   placeholder={placeholder}
+                  autoFocus={autoFocus}
                   value={searchValue}
                   onChange={handleInputChange}
                   onKeyDown={handleKeyDown}
@@ -195,15 +199,17 @@ const SearchInput = ({
           {/* Suffix: Spinner, Help, and Search Button */}
           {size === "big" ? (
             <div className="flex items-center gap-1 pr-1 shrink-0">
-              <div className="flex items-center justify-center size-10 shrink-0">
+              <div className="flex items-center justify-center size-9 sm:size-10 shrink-0">
                 {loading ? <Spinner className="size-5" /> : helpButton}
               </div>
               <Button
                 type="submit"
                 variant="primary"
-                className="px-8 font-bold rounded-xl h-12"
+                aria-label="Search"
+                className="px-3.5 sm:px-8 font-bold rounded-lg sm:rounded-xl h-12"
               >
-                Search
+                <span className="hidden sm:inline">Search</span>
+                <Icon name="search" className="sm:hidden text-xl" />
               </Button>
             </div>
           ) : (
