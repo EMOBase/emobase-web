@@ -48,12 +48,14 @@ function SheetContent({
   className,
   children,
   side = "right",
+  container,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Popup> & {
   side?: "top" | "right" | "bottom" | "left";
+  container?: React.ComponentProps<typeof SheetPrimitive.Portal>["container"];
 }) {
   return (
-    <SheetPortal>
+    <SheetPortal container={container}>
       <SheetOverlay />
       <SheetPrimitive.Popup
         data-slot="sheet-content"
