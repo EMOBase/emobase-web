@@ -1,10 +1,8 @@
 ---
-import { readSingleton } from "@directus/sdk";
 import { twMerge } from "tailwind-merge";
 
-import { directus, getAssetUrl } from "@/utils/directus";
 import { Icon } from "@/components/ui/icon";
-import { iconData, type IconName } from "@/utils/constants/icon";
+import { fetchSiteLogo } from "@/utils/siteBrand";
 
 interface Props {
   className?: string;
@@ -14,20 +12,7 @@ interface Props {
 
 const { className, imageClassName, iconClassName } = Astro.props;
 
-let logoUrl = undefined;
-let logoIcon: IconName = "pest_control";
-try {
-  const logo = await directus.request(readSingleton("logo"));
-  if (logo?.image) {
-    logoUrl = getAssetUrl(logo.image as string);
-  }
-  const icon = logo?.icon;
-  if (icon && iconData[`${icon}-500`]) {
-    logoIcon = icon as IconName;
-  }
-} catch (error) {
-  console.error("Failed to fetch logo:", error);
-}
+const { logoUrl, logoIcon } = await fetchSiteLogo();
 ---
 
 {

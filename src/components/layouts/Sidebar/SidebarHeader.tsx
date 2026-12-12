@@ -16,6 +16,8 @@ import type { SidebarProps } from "./types";
 import genomicsService, { type VersionItem } from "@/utils/services/genomics";
 import { useVersionStore } from "@/states/versionStore";
 import { withVersionOverride } from "@/utils/version";
+import { Icon } from "@/components/ui/icon";
+import { iconData } from "@/utils/constants/icon";
 import ChristmasHat from "@/components/common/ChristmasHat";
 
 const isChristmasHoliday = (date: Date) => {
@@ -26,8 +28,9 @@ const isChristmasHoliday = (date: Date) => {
 };
 
 const CustomSidebarHeader: React.FC<SidebarProps> = ({
-  logo,
-  title,
+  siteTitle,
+  logoUrl,
+  logoIcon,
   forceCollapsed,
 }) => {
   const { state } = useSidebar();
@@ -108,7 +111,32 @@ const CustomSidebarHeader: React.FC<SidebarProps> = ({
               isLogoCollapsed && "[&_#logo]:size-8 [&_#logo]:rounded-lg",
             )}
           >
-            {logo}
+            {logoUrl ? (
+              <div
+                id="logo"
+                className="size-10 flex items-center justify-center shadow-lg shadow-primary-light/20 text-white rounded-[0.7rem] overflow-hidden"
+              >
+                <img
+                  src={logoUrl}
+                  alt="Logo"
+                  className="w-full h-full object-contain"
+                />
+              </div>
+            ) : (
+              <div
+                id="logo"
+                className="size-10 mustard-gradient flex items-center justify-center shadow-lg shadow-primary-light/20 text-white rounded-xl overflow-hidden"
+              >
+                <Icon
+                  name={
+                    logoIcon && iconData[`${logoIcon}-500`]
+                      ? logoIcon
+                      : "pest_control"
+                  }
+                  className="text-xl"
+                />
+              </div>
+            )}
             {showChristmasHat && <ChristmasHat />}
           </a>
           <div
@@ -120,7 +148,7 @@ const CustomSidebarHeader: React.FC<SidebarProps> = ({
             )}
           >
             <h1 className="text-sidebar-title text-xl font-bold leading-tight tracking-tight font-display text-nowrap">
-              {title}
+              {siteTitle}
             </h1>
             <div className="flex items-center gap-1 min-h-[1.25rem]">
               {versionsLoading ? (

@@ -37,8 +37,9 @@ export type NavItem = {
 
 export type SidebarProps = {
   url: string;
-  logo?: React.ReactNode;
-  title?: React.ReactNode;
+  siteTitle?: string;
+  logoUrl?: string;
+  logoIcon?: IconName;
   forceCollapsed?: boolean;
   /**
    * Render the mobile hamburger that opens the sheet. It sits in the topbar's
