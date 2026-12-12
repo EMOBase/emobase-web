@@ -13,7 +13,7 @@ const Hero = ({ title, description, examples }: HeroProps) => {
   return (
     <section className="flex flex-col items-center justify-center text-center gap-8 px-4 pt-8 pb-4 @3xl/page:p-16 @3xl/page:lg:p-24 @3xl/page:xl:p-32">
       <div className="flex flex-col items-center gap-4 max-w-3xl">
-        <h1 className="text-3xl @3xl/page:text-6xl font-bold tracking-tight break-words text-transparent bg-clip-text bg-gradient-to-r from-primary-bold to-primary-light font-display">
+        <h1 className="text-3xl @2xl/page:text-4xl @3xl/page:text-6xl font-bold tracking-tight break-words text-transparent bg-clip-text bg-gradient-to-r from-primary-bold to-primary-light font-display">
           {titleLines[0]}
           <br />
           {titleLines.slice(1).map((line) => (
@@ -24,7 +24,7 @@ const Hero = ({ title, description, examples }: HeroProps) => {
           ))}
         </h1>
         {description ? (
-          <p className="text-slate-500 text-base @3xl/page:text-xl max-w-3xl font-light @3xl/page:min-h-10 flex items-center">
+          <p className="text-slate-500 text-base @2xl/page:text-lg @3xl/page:text-xl max-w-3xl font-light @3xl/page:min-h-10 flex items-center">
             {description}
           </p>
         ) : (
