@@ -95,7 +95,7 @@ const ThisSidebar: React.FC<SidebarProps> = (props) => {
       {props.mobileTrigger !== false && (
         <SidebarTrigger
           tooltip={false}
-          className="md:hidden fixed top-3.5 left-3 z-40"
+          className="sm:hidden fixed top-3.5 left-3 z-40"
         />
       )}
       <SidebarInner {...props} />

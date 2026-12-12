@@ -56,14 +56,14 @@ const Topbar = ({
   return (
     <header
       className={cn(
-        "relative h-16 border-b border-border-light bg-white/80 backdrop-blur-md pl-14 pr-4 md:px-10 flex items-center justify-between flex-shrink-0",
+        "relative h-16 border-b border-border-light bg-white/80 backdrop-blur-md pl-14 pr-4 sm:px-10 flex items-center justify-between flex-shrink-0",
         mobileSearchOpen ? "z-50" : "z-30",
       )}
     >
       <div></div>
 
       <div className="flex items-center gap-2 md:gap-5 min-w-0">
-        <div className="hidden sm:block">
+        <div className="hidden md:block">
           <SearchInput size="small" />
         </div>
 
@@ -71,7 +71,7 @@ const Topbar = ({
           type="button"
           variant="ghost"
           size="icon"
-          className="sm:hidden rounded-full"
+          className="md:hidden rounded-full"
           aria-label="Search"
           onClick={() => setMobileSearchOpen(true)}
         >
@@ -164,7 +164,7 @@ const Topbar = ({
       </div>
 
       {mobileSearchOpen && (
-        <div className="sm:hidden absolute inset-0 z-10 flex items-center gap-2 bg-white px-4">
+        <div className="md:hidden absolute inset-0 z-10 flex items-center gap-2 bg-white px-4">
           <SearchInput size="small" autoFocus className="flex-1 min-w-0" />
           <Button
             type="button"
