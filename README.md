@@ -13,7 +13,8 @@ The image is published as `ghcr.io/emobase/emobase-web` and deployed by
 
 ## Requirements
 
-- Node.js 22+ and npm
+- Node.js 22.23.4 or newer
+- npm
 - A running species stack, or local Directus, genomics API and Keycloak
   endpoints for the data-backed pages
 
