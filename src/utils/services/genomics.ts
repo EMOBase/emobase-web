@@ -168,7 +168,7 @@ const genomicsService = (fetch: typeof apiFetch = apiFetch) => {
   };
 
   const search = async (query: string) => {
-    const version = await resolveVersion();
+    const version = (await resolveVersion())?.name;
     let url = `/search?query=${encodeURIComponent(query)}`;
     if (version) url += `&version=${encodeURIComponent(version)}`;
     url += `&species=${encodeURIComponent(mainSpecies)}`;
@@ -180,7 +180,7 @@ const genomicsService = (fetch: typeof apiFetch = apiFetch) => {
   };
 
   const suggest = async (query: string) => {
-    const version = await resolveVersion();
+    const version = (await resolveVersion())?.name;
     let url = `/search/_suggest?query=${encodeURIComponent(query)}`;
     if (version) url += `&version=${encodeURIComponent(version)}`;
     url += `&species=${encodeURIComponent(mainSpecies)}`;
@@ -193,7 +193,7 @@ const genomicsService = (fetch: typeof apiFetch = apiFetch) => {
 
   const fetchGenes = async (species: string, ids: string[]) => {
     if (ids.length === 0) return [];
-    const version = await resolveVersion();
+    const version = (await resolveVersion())?.name;
     let url = `/genes/${species}?ids=${ids.join(",")}`;
     if (version) url += `&version=${encodeURIComponent(version)}`;
     const res = await fetch<{
@@ -204,7 +204,7 @@ const genomicsService = (fetch: typeof apiFetch = apiFetch) => {
   };
 
   const fetchIBs = async (species: string, gene: string) => {
-    const version = await resolveVersion();
+    const version = (await resolveVersion())?.name;
     let url = `/silencingseqs/${encodeURIComponent(species)}?geneIds=${encodeURIComponent(gene)}`;
     if (version) url += `&version=${encodeURIComponent(version)}`;
     const res = await fetch<{
@@ -215,7 +215,7 @@ const genomicsService = (fetch: typeof apiFetch = apiFetch) => {
   };
 
   const fetchOrthology = async (species: string, gene: string) => {
-    const version = await resolveVersion();
+    const version = (await resolveVersion())?.name;
     let url = `/orthology/${encodeURIComponent(species)}?genes=${encodeURIComponent(gene)}`;
     if (version) url += `&version=${encodeURIComponent(version)}`;
     const res = await fetch<{

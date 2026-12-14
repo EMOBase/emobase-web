@@ -1,14 +1,27 @@
 ---
 import Layout from "@/layouts/default.astro";
-import { blastIframeUrl } from "@/utils/blast";
+import { blastIframeUrl, withVersionParam } from "@/utils/blast";
 import { getEnv } from "@/utils/env";
+import { getCurrentVersion } from "@/utils/pages/details/currentVersion";
 
 // In dev the iframe uses the same-origin /blast/ path so it goes through the
 // Vite proxy; in deployments it keeps the configured public URL.
-const url = blastIframeUrl(
+const baseUrl = blastIframeUrl(
   getEnv("PUBLIC_UI_PAGE_BLAST"),
   import.meta.env.DEV,
 );
+
+// Carry the selected version's numeric id in the iframe URL; SequenceServer
+// ignores it, and blast/version_filter.rb uses it to serve that version's
+// databases. A failed versions fetch must not block the iframe: without the
+// parameter the extension falls back to its cookie or .default-version.
+let version: Awaited<ReturnType<typeof getCurrentVersion>> | undefined;
+try {
+  version = await getCurrentVersion();
+} catch (err) {
+  console.error("Failed to resolve the BLAST version:", err);
+}
+const url = withVersionParam(baseUrl, version?.id);
 ---
 
 <Layout topbar={false} sidebarCollapsed fullBleed>

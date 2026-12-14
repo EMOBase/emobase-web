@@ -31,3 +31,15 @@ export function blastIframeUrl(
     ? BLAST_PATH
     : configuredUrl;
 }
+
+/**
+ * Adds the numeric Database Version id to the iframe URL. SequenceServer
+ * ignores the parameter; blast/version_filter.rb reads it and serves only that
+ * version's databases. This is the BLAST equivalent of the genome browser's
+ * `assembly=` — the resolved selection, carried in the child URL.
+ */
+export function withVersionParam(url: string, versionId?: number): string {
+  if (!url || versionId == null) return url;
+  const separator = url.includes("?") ? "&" : "?";
+  return `${url}${separator}version=${encodeURIComponent(String(versionId))}`;
+}
