@@ -2,7 +2,7 @@ import type { AsyncLocalStorage } from "node:async_hooks";
 
 import { VERSION_COOKIE_NAME, getCookie } from "@/utils/cookie";
 
-export type VersionInfo = { name: string; isDefault?: boolean };
+export type VersionInfo = { name: string; isDefault?: boolean; id?: number };
 
 // The `versionsPromise` is a per-request cache of the public versions fetch,
 // so every resolver created during one SSR render shares a single network call.
@@ -82,16 +82,17 @@ export const runWithVersionContext = async <T>(
 /**
  * Creates a resolver for the viewed version. A URL override wins when valid;
  * an invalid override falls back to the saved selection, then to the default.
- * The result is memoized per resolver instance; server resolvers in one
+ * Returns the version entry, so callers can use both its name and its numeric
+ * id. The result is memoized per resolver instance; server resolvers in one
  * request share one versions fetch.
  */
 export const createVersionResolver = (
   fetchVersions: () => Promise<VersionInfo[]>,
-): (() => Promise<string | undefined>) => {
-  let resolvedVersion: Promise<string | undefined> | undefined;
-  return (): Promise<string | undefined> => {
-    if (!resolvedVersion) {
-      resolvedVersion = (async (): Promise<string | undefined> => {
+): (() => Promise<VersionInfo | undefined>) => {
+  let resolved: Promise<VersionInfo | undefined> | undefined;
+  return (): Promise<VersionInfo | undefined> => {
+    if (!resolved) {
+      resolved = (async (): Promise<VersionInfo | undefined> => {
         const store = getVersionContext();
         let overrideVersion: string | undefined;
         let selectedVersion: string | undefined;
@@ -119,26 +120,19 @@ export const createVersionResolver = (
           return promise;
         };
 
-        let versions: VersionInfo[] | undefined;
+        const versions = await fetchVersionsOnce();
 
-        if (overrideVersion || selectedVersion) {
-          versions = await fetchVersionsOnce();
-          if (
-            overrideVersion &&
-            versions.some((v) => v.name === overrideVersion)
-          )
-            return overrideVersion;
-          if (
-            selectedVersion &&
-            versions.some((v) => v.name === selectedVersion)
-          )
-            return selectedVersion;
+        if (overrideVersion) {
+          const override = versions.find((v) => v.name === overrideVersion);
+          if (override) return override;
         }
-
-        versions ??= await fetchVersionsOnce();
-        return versions.find((v) => v.isDefault)?.name || versions[0]?.name;
+        if (selectedVersion) {
+          const selected = versions.find((v) => v.name === selectedVersion);
+          if (selected) return selected;
+        }
+        return versions.find((v) => v.isDefault) ?? versions[0];
       })();
     }
-    return resolvedVersion;
+    return resolved;
   };
 };

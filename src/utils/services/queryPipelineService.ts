@@ -14,7 +14,7 @@ const querypipelineService = (fetch: typeof apiFetch = apiFetch) => {
   };
 
   const submit = async (steps: QueryPipelineStep[], input: string) => {
-    const version = await resolveVersion();
+    const version = (await resolveVersion())?.name;
     const payload = new FormData();
     payload.append("steps", JSON.stringify(steps));
     payload.append("data", input);
