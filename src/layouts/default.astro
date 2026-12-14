@@ -21,9 +21,20 @@ interface Props {
   className?: string;
   topbar?: boolean;
   sidebarCollapsed?: boolean;
+  /**
+   * Let the page fill the whole content area: no padding and no outer
+   * scrollbar. Used by pages that embed a full-window app in an iframe
+   * (/blast, /genomebrowser, /ontology, /api-docs).
+   */
+  fullBleed?: boolean;
 }
 
-const { className, topbar = true, sidebarCollapsed = false } = Astro.props;
+const {
+  className,
+  topbar = true,
+  sidebarCollapsed = false,
+  fullBleed = false,
+} = Astro.props;
 ---
 
 <!doctype html>
@@ -70,7 +81,12 @@ const { className, topbar = true, sidebarCollapsed = false } = Astro.props;
         )}
         <main
           class={twMerge(
-            "flex-1 min-w-0 overflow-y-auto scroll-smooth p-6 @3xl/page:p-10 scroll-p-6 @3xl/page:scroll-p-10",
+            fullBleed
+              ? // Embedded apps own the whole area: no padding, and no outer
+                // scrollbar competing with the app's own scroll. Column layout
+                // leaves room for the version-override notice above the slot.
+                "flex-1 min-w-0 overflow-hidden p-0 scroll-p-0 flex flex-col"
+              : "flex-1 min-w-0 overflow-y-auto scroll-smooth p-6 @3xl/page:p-10 scroll-p-6 @3xl/page:scroll-p-10",
             className,
           )}
         >
@@ -78,7 +94,13 @@ const { className, topbar = true, sidebarCollapsed = false } = Astro.props;
             client:load
             className={sidebarCollapsed ? "mb-0" : ""}
           />
-          <slot />
+          {fullBleed ? (
+            <div class="flex-1 min-h-0">
+              <slot />
+            </div>
+          ) : (
+            <slot />
+          )}
         </main>
       </div>
     </div>

@@ -19,6 +19,6 @@ const getUrl = () => {
 };
 ---
 
-<Layout topbar={false} sidebarCollapsed className="p-0 md:p-0">
-  <iframe src={getUrl()} width="100%" height="100%" allowfullscreen></iframe>
+<Layout topbar={false} sidebarCollapsed fullBleed>
+  <iframe src={getUrl()} class="block h-full w-full border-0" allowfullscreen></iframe>
 </Layout>
