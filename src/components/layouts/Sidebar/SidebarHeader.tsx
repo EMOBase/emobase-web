@@ -24,7 +24,7 @@ const isChristmasHoliday = (date: Date) => {
   const month = date.getMonth();
   const day = date.getDate();
 
-  return (month === 11 && day >= 24) || (month === 0 && day <= 6);
+  return month === 11 || (month === 0 && day <= 6);
 };
 
 const CustomSidebarHeader: React.FC<SidebarProps> = ({
