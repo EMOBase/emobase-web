@@ -91,6 +91,8 @@ export type GeneDetail = {
   symbol?: string;
   fullname?: string;
   annotationId?: string;
+  /** Identifiers of the gene in earlier annotations, sorted. */
+  previousIds?: string[];
   seqname?: string;
   start?: number;
   end?: number;

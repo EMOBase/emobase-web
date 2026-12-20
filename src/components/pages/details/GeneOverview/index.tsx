@@ -25,7 +25,8 @@ const GeneOverview: React.FC<GeneOverviewProps> = ({
   linkTemplates,
   assemblyKey,
 }) => {
-  const { seqname, start, end, id, mRNAs, CDS, proteins } = geneInfo;
+  const { seqname, start, end, id, mRNAs, CDS, proteins, previousIds } =
+    geneInfo;
   const genomicLocation = `${seqname}:${start}..${end}`;
 
   // The genome browser page resolves the default tracks and location from
@@ -88,6 +89,24 @@ const GeneOverview: React.FC<GeneOverviewProps> = ({
             </span>
             <CopyButton icon content={gene} />
           </div>
+          {previousIds?.map((previousId) => (
+            <div
+              key={previousId}
+              title="Identifier this gene had in an earlier annotation. Searching for it finds this gene."
+              className="flex items-center gap-2"
+            >
+              <Icon
+                name="fingerprint"
+                weight={700}
+                className="text-neutral-500 text-xl"
+              />
+              <span className="font-mono text-sm text-neutral-500 dark:text-neutral-400">
+                {previousId}
+              </span>
+              <span className="text-xs italic text-neutral-400">formerly</span>
+              <CopyButton icon content={previousId} />
+            </div>
+          ))}
           <span className="text-xs font-bold uppercase tracking-wider text-neutral-400 mt-4">
             Genomic Location
           </span>
