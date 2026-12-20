@@ -1,6 +1,7 @@
 import type { Phenotype, PhenotypeInput } from "@/utils/constants/phenotype";
 import type { IBLethality } from "@/utils/constants/ibeetle";
 import { apiFetch } from "@/utils/apiFetch";
+import annotationVersion from "@/utils/services/annotationVersion";
 
 export interface PhenotypeSearchResult {
   data: {
@@ -11,6 +12,8 @@ export interface PhenotypeSearchResult {
 }
 
 const phenotypeService = (fetch: typeof apiFetch = apiFetch) => {
+  const { withVersion } = annotationVersion(fetch);
+
   const search = async (
     query: string,
     penetrance: number = 0.5,
@@ -19,14 +22,17 @@ const phenotypeService = (fetch: typeof apiFetch = apiFetch) => {
   ) => {
     const baseUrl = `/phenotype-groups/search?query=${query}`;
     const url = `${baseUrl}&penetrance=${penetrance}&from=${from}&size=${size}`;
-    return await fetch<PhenotypeSearchResult>("phenotypeservice", url);
+    return await fetch<PhenotypeSearchResult>(
+      "phenotypeservice",
+      await withVersion(url),
+    );
   };
 
   const fetchByGene = async (gene: string): Promise<Phenotype[]> => {
     return (
       (await fetch<Phenotype[]>(
         "phenotypeservice",
-        `/phenotypes/by-gene/${gene}`,
+        await withVersion(`/phenotypes/by-gene/${gene}`),
       )) || []
     );
   };
@@ -41,20 +47,31 @@ const phenotypeService = (fetch: typeof apiFetch = apiFetch) => {
     imageFiles?.forEach((image) => {
       formData.append("images", image);
     });
-    return await fetch<Phenotype>("phenotypeservice", "/phenotypes", {
-      method: "POST",
-      body: formData,
-    });
+    return await fetch<Phenotype>(
+      "phenotypeservice",
+      await withVersion("/phenotypes"),
+      {
+        method: "POST",
+        body: formData,
+      },
+    );
   };
 
   const remove = async (id: string) => {
-    return await fetch("phenotypeservice", `/phenotypes/${id}`, {
-      method: "DELETE",
-    });
+    return await fetch(
+      "phenotypeservice",
+      await withVersion(`/phenotypes/${id}`),
+      {
+        method: "DELETE",
+      },
+    );
   };
 
-  const fetchLethality = (iB: string) =>
-    fetch<IBLethality>("phenotypeservice", `/lethality/${iB}`);
+  const fetchLethality = async (iB: string) =>
+    fetch<IBLethality>(
+      "phenotypeservice",
+      await withVersion(`/lethality/${iB}`),
+    );
 
   return { search, fetchByGene, fetchLethality, create, remove };
 };

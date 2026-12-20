@@ -4,8 +4,11 @@ import type {
   GOAnnotationUpdate,
 } from "@/utils/constants/goannotation";
 import { apiFetch } from "@/utils/apiFetch";
+import annotationVersion from "@/utils/services/annotationVersion";
 
 const goAnnotationService = (fetch: typeof apiFetch = apiFetch) => {
+  const { withVersion } = annotationVersion(fetch);
+
   const fetchByGenes = async (genes: string[]) => {
     if (genes.length === 0) return [];
 
@@ -13,7 +16,7 @@ const goAnnotationService = (fetch: typeof apiFetch = apiFetch) => {
     return (
       (await fetch<GOAnnotation[]>(
         "goannotationservice",
-        `/go-annotations/by-genes/${concatenatedGenes}`,
+        await withVersion(`/go-annotations/by-genes/${concatenatedGenes}`),
       )) || []
     );
   };
@@ -22,7 +25,7 @@ const goAnnotationService = (fetch: typeof apiFetch = apiFetch) => {
     const { pmid, ...rest } = goAnnotation;
     return await fetch<GOAnnotation>(
       "goannotationservice",
-      "/go-annotations/unreviewed",
+      await withVersion("/go-annotations/unreviewed"),
       {
         method: "POST",
         body: {
@@ -35,22 +38,26 @@ const goAnnotationService = (fetch: typeof apiFetch = apiFetch) => {
 
   const update = async (goAnnotations: GOAnnotationUpdate[]) => {
     if (goAnnotations.length === 0) return;
-    await fetch<void>("goannotationservice", `/go-annotations`, {
-      method: "PUT",
-      body: goAnnotations,
-    });
+    await fetch<void>(
+      "goannotationservice",
+      await withVersion("/go-annotations"),
+      {
+        method: "PUT",
+        body: goAnnotations,
+      },
+    );
   };
 
-  const fetchForInternalReview = () =>
+  const fetchForInternalReview = async () =>
     fetch<GOAnnotation[]>(
       "goannotationservice",
-      "/go-annotations/for-internal-review",
+      await withVersion("/go-annotations/for-internal-review"),
     );
 
-  const fetchForOfficialSubmission = () =>
+  const fetchForOfficialSubmission = async () =>
     fetch<string>(
       "goannotationservice",
-      "/go-annotations/for-official-submission",
+      await withVersion("/go-annotations/for-official-submission"),
     );
 
   return {

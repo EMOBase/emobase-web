@@ -49,6 +49,19 @@ export const getVersionOverride = (): string | undefined => {
   return trimmed;
 };
 
+/**
+ * Returns the version the visitor asked for, without validating it: the URL
+ * override first, then the saved selection. For code that must build a URL
+ * synchronously (for example an `<img src>`); data requests should use
+ * `createVersionResolver`, which checks the name against the public versions.
+ */
+export const getRequestedVersion = (): string | undefined => {
+  const store = getVersionContext();
+  if (store) return store.overrideVersion || store.selectedVersion || undefined;
+  if (typeof document === "undefined") return undefined;
+  return getVersionOverride() || getCookie(VERSION_COOKIE_NAME) || undefined;
+};
+
 /** Adds the current viewing override to a version-sensitive client link. */
 export function withVersionOverride(href: string): string;
 export function withVersionOverride(href: undefined): undefined;

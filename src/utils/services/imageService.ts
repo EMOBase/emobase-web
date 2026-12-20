@@ -1,4 +1,8 @@
 import { apiFetch, getPublicApiBaseUrl } from "@/utils/apiFetch";
+import annotationVersion, {
+  appendVersion,
+} from "@/utils/services/annotationVersion";
+import { getRequestedVersion } from "@/utils/version";
 
 export interface ImageMetadata {
   id: string;
@@ -7,12 +11,14 @@ export interface ImageMetadata {
 }
 
 const imageService = (fetch: typeof apiFetch = apiFetch) => {
+  const { withVersion } = annotationVersion(fetch);
+
+  // Used as <img src>, so it cannot wait for the versions list: it sends the
+  // version the visitor chose (link or saved selection), if any.
   const imageUrl = (id: string, height?: number) => {
     const baseUrl = getPublicApiBaseUrl("imageservice");
-    if (!height) {
-      return `${baseUrl}/images/${id}`;
-    }
-    return `${baseUrl}/images/${id}?h=${height}`;
+    const path = height ? `/images/${id}?h=${height}` : `/images/${id}`;
+    return baseUrl + appendVersion(path, getRequestedVersion());
   };
 
   const fetchImage = async (id: string, height?: number) => {
@@ -22,7 +28,7 @@ const imageService = (fetch: typeof apiFetch = apiFetch) => {
     } else {
       url = `/images/${id}?h=${height}`;
     }
-    return await fetch<Blob>("imageservice", url, {
+    return await fetch<Blob>("imageservice", await withVersion(url), {
       responseType: "blob",
     });
   };
@@ -31,20 +37,20 @@ const imageService = (fetch: typeof apiFetch = apiFetch) => {
     return (
       (await fetch<ImageMetadata[]>(
         "imageservice",
-        `/image-metadata/pending?size=10000`,
+        await withVersion("/image-metadata/pending?size=10000"),
       )) || []
     );
   };
 
   const approve = async (ids: string[]) => {
-    await fetch("imageservice", "/image-metadata/approve", {
+    await fetch("imageservice", await withVersion("/image-metadata/approve"), {
       method: "POST",
       body: ids,
     });
   };
 
   const reject = async (ids: string[]) => {
-    await fetch("imageservice", "/image-metadata/reject", {
+    await fetch("imageservice", await withVersion("/image-metadata/reject"), {
       method: "POST",
       body: ids,
     });
