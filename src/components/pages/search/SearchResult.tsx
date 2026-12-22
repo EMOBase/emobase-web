@@ -49,7 +49,9 @@ const SearchResult: React.FC<SearchResultProps> = ({
   const otherGenes = orthologyData.otherGenes;
 
   const phenotypeBadge = phenotypeData.total || 0;
-  const orthologyBadge = (orthologies?.length || 0) + (otherGenes?.length || 0);
+  const orthologyBadge = orthologies?.length
+    ? orthologies.length
+    : otherGenes?.length || 0;
 
   // The old "Found X genes ... which have no orthologous gene in Y" layout
   // needs a single non-main species and the main species' short name from the
