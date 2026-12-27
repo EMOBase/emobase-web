@@ -37,11 +37,9 @@ const GeneIDConverter: React.FC<GeneIDConverterProps> = ({ steps }) => {
       ids,
     )
       .then((result) => {
-        console.log("submit then", { result });
         setResult(result);
       })
       .catch((error) => {
-        console.log("submit catch", { error });
         setError(error.message);
       })
       .finally(() => {
@@ -73,11 +71,8 @@ const GeneIDConverter: React.FC<GeneIDConverterProps> = ({ steps }) => {
   return (
     <div className="flex-1 overflow-y-auto p-4 md:p-8 custom-scrollbar">
       <div className="max-w-6xl mx-auto space-y-8">
-        <div className="bg-amber-50 dark:bg-amber-900/10 border border-amber-200 dark:border-amber-900/30 p-4 rounded-xl text-sm text-slate-700 dark:text-slate-300 flex gap-3 shadow-sm">
-          <Icon
-            name="info"
-            className="text-amber-600 dark:text-amber-400 text-xl"
-          />
+        <div className="bg-primary-light/10 dark:bg-primary-light/10 border border-primary-light/30 dark:border-primary-light/30 p-4 rounded-xl text-sm text-slate-700 dark:text-slate-300 flex gap-3">
+          <Icon name="info" className="text-primary text-xl" />
           <p>
             To convert a list of gene IDs into other IDs: Paste your list of IDs
             and then select processing steps by clicking the respective query

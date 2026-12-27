@@ -6,6 +6,8 @@ import {
   GitBranch,
   FolderOpen,
   ArrowRight,
+  Dna,
+  SquareCode,
 } from "lucide-react";
 import { twMerge } from "tailwind-merge";
 
@@ -32,17 +34,16 @@ const ToolCard: React.FC<ToolCardProps> = ({
 }) => (
   <div
     onClick={() => {
-      console.log("zo onClick");
       navigate(href);
     }}
     className={twMerge(
-      "cursor-pointer group bg-white p-8 rounded-2xl border border-slate-100 shadow-card transition-all duration-300",
+      "cursor-pointer group bg-white p-6 @3xl/page:p-8 rounded-2xl border border-slate-100 shadow-card transition-all duration-300",
       "[&:hover:not(:has(a:hover))]:shadow-xl [&:hover:not(:has(a:hover))]:shadow-orange-500/5 [&:hover:not(:has(a:hover))]:border-primary/30",
       "[&:hover:not(:has(a:hover))>#hover-text]:opacity-100 [&:hover:not(:has(a:hover))>#hover-text]:translate-x-0",
     )}
   >
     <div
-      className={`size-14 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 ${color}`}
+      className={`size-12 @3xl/page:size-14 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 ${color}`}
     >
       {icon}
     </div>
@@ -52,7 +53,7 @@ const ToolCard: React.FC<ToolCardProps> = ({
     <p className="text-slate-500 leading-relaxed">{description}</p>
     <div
       id="hover-text"
-      className="mt-6 flex items-center text-sm font-bold text-primary opacity-0 transition-opacity -translate-x-2"
+      className="mt-6 flex items-center text-sm font-bold text-primary opacity-0 transition-opacity -translate-x-2 @max-3xl/page:opacity-100 @max-3xl/page:translate-x-0"
     >
       {buttonText} <ArrowRight size={16} className="ml-1" />
     </div>
@@ -61,7 +62,7 @@ const ToolCard: React.FC<ToolCardProps> = ({
 
 const ToolCards: React.FC = () => {
   return (
-    <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <section className="grid grid-cols-1 @3xl/page:grid-cols-2 gap-6">
       <ToolCard
         href="/genomebrowser"
         icon={<Columns size={28} />}
@@ -99,6 +100,13 @@ const ToolCards: React.FC = () => {
           color="bg-blue-50 text-blue-600"
         />
       )}
+      <ToolCard
+        href="/blast"
+        icon={<Dna size={28} />}
+        title="BLAST"
+        description="Search the genome for similar sequences and identify homologs with the integrated BLAST service."
+        color="bg-rose-50 text-rose-600"
+      />
       {hasFeature("ontologyViewer") && (
         <ToolCard
           href="/ontology"
@@ -106,6 +114,16 @@ const ToolCards: React.FC = () => {
           title="Ontology Viewer"
           description="Browse the Tribolium morphological ontology (TrOn) to understand phenotype classifications and relationships."
           color="bg-purple-50 text-purple-600"
+        />
+      )}
+      {hasFeature("apiDocs") && (
+        <ToolCard
+          href="/api-docs"
+          icon={<SquareCode size={28} />}
+          title="API Docs"
+          description="Explore the REST API documentation to access EMOBase data and integrate it into your own workflows."
+          color="bg-indigo-50 text-indigo-600"
+          buttonText="View API Docs"
         />
       )}
       <ToolCard

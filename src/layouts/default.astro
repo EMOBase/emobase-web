@@ -10,19 +10,31 @@ import Topbar from "@/components/layouts/Topbar";
 import SessionManager from "@/components/layouts/SessionManager";
 import LayoutConfig from "@/astros/LayoutConfig.astro";
 import EnvWarning from "@/astros/EnvWarning.astro";
-import Logo from "@/astros/Logo.astro";
-import SiteTitle from "@/astros/SiteTitle.astro";
-import { keycloakBaseUrl } from "@/utils/url";
+import VersionOverrideNotice from "@/components/common/VersionOverrideNotice";
+import { fetchSiteBrand } from "@/utils/siteBrand";
+import { keycloakBaseUrl, keycloakRealm } from "@/utils/url";
 
 const url = Astro.url.pathname;
+const brand = await fetchSiteBrand();
 
 interface Props {
   className?: string;
   topbar?: boolean;
   sidebarCollapsed?: boolean;
+  /**
+   * Let the page fill the whole content area: no padding and no outer
+   * scrollbar. Used by pages that embed a full-window app in an iframe
+   * (/blast, /genomebrowser, /ontology, /api-docs).
+   */
+  fullBleed?: boolean;
 }
 
-const { className, topbar = true, sidebarCollapsed = false } = Astro.props;
+const {
+  className,
+  topbar = true,
+  sidebarCollapsed = false,
+  fullBleed = false,
+} = Astro.props;
 ---
 
 <!doctype html>
@@ -44,29 +56,51 @@ const { className, topbar = true, sidebarCollapsed = false } = Astro.props;
     <ClientRouter />
     <LoadingIndicator color="var(--primary)" />
   </head>
-  <body class="h-screen w-full overflow-hidden flex flex-col">
+  <body class="h-dvh w-full overflow-hidden flex flex-col">
     <EnvWarning />
+    <Toaster client:load transition:persist position="bottom-right" />
     <div class="flex-1 flex overflow-hidden">
       <SessionManager client:load transition:persist />
-      <Toaster client:load transition:persist />
       <Sidebar
         url={url}
         forceCollapsed={sidebarCollapsed}
+        mobileTrigger={topbar}
+        siteTitle={brand.title}
+        logoUrl={brand.logoUrl}
+        logoIcon={brand.logoIcon}
         client:load
         transition:persist
-      >
-        <Logo slot="logo" />
-        <SiteTitle slot="title" />
-      </Sidebar>
-      <div class="flex-1 flex flex-col">
-        {topbar && <Topbar keycloakBaseUrl={keycloakBaseUrl} client:load />}
+      />
+      <div class="flex-1 flex flex-col min-w-0 @container/page">
+        {topbar && (
+          <Topbar
+            keycloakBaseUrl={keycloakBaseUrl}
+            keycloakRealm={keycloakRealm}
+            client:load
+          />
+        )}
         <main
           class={twMerge(
-            "flex-1 overflow-y-auto scroll-smooth p-6 md:p-10 scroll-p-6 md:scroll-p-10",
+            fullBleed
+              ? // Embedded apps own the whole area: no padding, and no outer
+                // scrollbar competing with the app's own scroll. Column layout
+                // leaves room for the version-override notice above the slot.
+                "flex-1 min-w-0 overflow-hidden p-0 scroll-p-0 flex flex-col"
+              : "flex-1 min-w-0 overflow-y-auto scroll-smooth p-6 @3xl/page:p-10 scroll-p-6 @3xl/page:scroll-p-10",
             className,
           )}
         >
-          <slot />
+          <VersionOverrideNotice
+            client:load
+            className={sidebarCollapsed ? "mb-0" : ""}
+          />
+          {fullBleed ? (
+            <div class="flex-1 min-h-0">
+              <slot />
+            </div>
+          ) : (
+            <slot />
+          )}
         </main>
       </div>
     </div>

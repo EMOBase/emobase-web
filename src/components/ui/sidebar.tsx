@@ -109,6 +109,14 @@ function SidebarProvider({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [toggleSidebar]);
 
+  // Close the mobile sheet after a client-side navigation, so the drawer does
+  // not stay on top of the page the user just opened.
+  React.useEffect(() => {
+    const closeMobile = () => setOpenMobile(false);
+    document.addEventListener("astro:after-swap", closeMobile);
+    return () => document.removeEventListener("astro:after-swap", closeMobile);
+  }, []);
+
   // We add a state so that we can do data-state="expanded" or "collapsed".
   // This makes it easier to style the sidebar with Tailwind classes.
   const state = open ? "expanded" : "collapsed";
@@ -164,13 +172,15 @@ function Sidebar({
   collapsible?: "offcanvas" | "icon" | "none";
 }) {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
+  const [portalContainer, setPortalContainer] =
+    React.useState<HTMLDivElement | null>(null);
 
   if (collapsible === "none") {
     return (
       <aside
         data-slot="sidebar"
         className={cn(
-          "bg-sidebar text-sidebar-foreground flex w-(--sidebar-width) flex-col border-r border-border-light flex-shrink-0 flex flex-col h-screen z-20 hidden md:flex shadow-[4px_0_24px_-12px_rgba(0,0,0,0.05)] ",
+          "bg-sidebar text-sidebar-foreground flex w-(--sidebar-width) flex-col border-r border-border-light flex-shrink-0 flex flex-col h-screen z-20 hidden sm:flex shadow-[4px_0_24px_-12px_rgba(0,0,0,0.05)] ",
           className,
         )}
         {...props}
@@ -182,32 +192,42 @@ function Sidebar({
 
   if (isMobile) {
     return (
-      <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
-        <SheetContent
-          data-sidebar="sidebar"
-          data-slot="sidebar"
-          data-mobile="true"
-          className="bg-sidebar text-sidebar-foreground w-(--sidebar-width) p-0 [&>button]:hidden"
-          style={
-            {
-              "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
-            } as React.CSSProperties
-          }
-          side={side}
-        >
-          <SheetHeader className="sr-only">
-            <SheetTitle>Sidebar</SheetTitle>
-            <SheetDescription>Displays the mobile sidebar.</SheetDescription>
-          </SheetHeader>
-          <div className="flex h-full w-full flex-col">{children}</div>
-        </SheetContent>
-      </Sheet>
+      <>
+        {/*
+          Portal the sheet inside the sidebar island rather than document.body.
+          The island is persisted across ClientRouter navigations, so a
+          body-level portal would be removed by the swap, permanently losing the
+          Astro-rendered logo and title (React only holds references to them).
+        */}
+        <div ref={setPortalContainer} className="contents" />
+        <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
+          <SheetContent
+            container={portalContainer}
+            data-sidebar="sidebar"
+            data-slot="sidebar"
+            data-mobile="true"
+            className="bg-sidebar text-sidebar-foreground w-(--sidebar-width) p-0 [&>button]:hidden"
+            style={
+              {
+                "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
+              } as React.CSSProperties
+            }
+            side={side}
+          >
+            <SheetHeader className="sr-only">
+              <SheetTitle>Sidebar</SheetTitle>
+              <SheetDescription>Displays the mobile sidebar.</SheetDescription>
+            </SheetHeader>
+            <div className="flex h-full w-full flex-col">{children}</div>
+          </SheetContent>
+        </Sheet>
+      </>
     );
   }
 
   return (
     <div
-      className="group peer text-sidebar-foreground hidden md:block"
+      className="group peer text-sidebar-foreground hidden sm:block"
       data-state={state}
       data-collapsible={state === "collapsed" ? collapsible : ""}
       data-variant={variant}
@@ -229,7 +249,7 @@ function Sidebar({
       <div
         data-slot="sidebar-container"
         className={cn(
-          "relative h-full z-10 hidden w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear md:flex",
+          "relative h-full z-10 hidden w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear sm:flex",
           side === "left"
             ? "left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]"
             : "right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]",
@@ -256,29 +276,41 @@ function Sidebar({
 function SidebarTrigger({
   className,
   onClick,
+  tooltip = true,
   ...props
-}: React.ComponentProps<typeof Button>) {
+}: React.ComponentProps<typeof Button> & { tooltip?: boolean }) {
   const { state, toggleSidebar } = useSidebar();
+
+  const trigger = (
+    <Button
+      data-sidebar="trigger"
+      data-slot="sidebar-trigger"
+      variant="ghost"
+      size="icon"
+      className={cn(
+        "size-7 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground p-4",
+        className,
+      )}
+      onClick={(event) => {
+        onClick?.(event);
+        toggleSidebar();
+      }}
+      {...props}
+    >
+      <PanelLeftIcon />
+      <span className="sr-only">Toggle Sidebar</span>
+    </Button>
+  );
+
+  // The mobile trigger keeps focus after the sheet closes (Base UI restores it
+  // to the opener), which would leave a focus-triggered tooltip stuck open.
+  if (!tooltip) {
+    return trigger;
+  }
 
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          data-sidebar="trigger"
-          data-slot="sidebar-trigger"
-          variant="ghost"
-          size="icon"
-          className={cn("size-7 hover:bg-sidebar-accent p-4", className)}
-          onClick={(event) => {
-            onClick?.(event);
-            toggleSidebar();
-          }}
-          {...props}
-        >
-          <PanelLeftIcon />
-          <span className="sr-only">Toggle Sidebar</span>
-        </Button>
-      </TooltipTrigger>
+      <TooltipTrigger asChild>{trigger}</TooltipTrigger>
       <TooltipContent side="right" align="center">
         {state === "collapsed" ? "Expand" : "Collapse"}
       </TooltipContent>

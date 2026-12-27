@@ -38,12 +38,14 @@
   --color-chart-5: var(--chart-5);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-title: var(--sidebar-title);
   --color-sidebar-accent: var(--sidebar-accent);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-active: var(--sidebar-active);
   --color-sidebar-active-foreground: var(--sidebar-active-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-muted: var(--sidebar-muted);
 
   --shadow-primary: color-mix(
     in oklab,
@@ -92,13 +94,25 @@
   --chart-5: oklch(0.769 0.188 70.08);
   --sidebar: oklch(1 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-title: var(--sidebar-foreground);
+  --sidebar-logo-bg: linear-gradient(
+    135deg,
+    var(--color-primary-light) 0%,
+    var(--color-primary-bold) 100%
+  );
+  --sidebar-logo-fg: var(--primary-foreground);
+  --sidebar-muted: var(--muted);
   --sidebar-accent: color-mix(
     in oklab,
     var(--color-neutral-200) 50%,
     transparent
   );
   --sidebar-accent-foreground: oklch(0 0 0);
-  --sidebar-active: var(--color-orange-100);
+  --sidebar-active: color-mix(
+    in oklab,
+    var(--color-primary-light) 18%,
+    transparent
+  );
   --sidebar-active-foreground: var(--color-primary-bold);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
@@ -132,7 +146,11 @@
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.269 0 0);
   --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-active: oklch(0.488 0.243 264.376);
+  --sidebar-active: color-mix(
+    in oklab,
+    var(--color-primary-light) 22%,
+    transparent
+  );
   --sidebar-active-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
@@ -153,4 +171,23 @@
     var(--color-primary-light) 0%,
     var(--color-primary-bold) 100%
   );
+}
+
+.sidebar-logo .mustard-gradient {
+  background: var(--sidebar-logo-bg);
+  color: var(--sidebar-logo-fg);
+}
+
+.christmas-hat {
+  position: absolute;
+  top: -36%;
+  right: -24%;
+  z-index: 10;
+  display: block;
+  width: 70%;
+  height: 70%;
+  transform: rotate(18deg);
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.2));
 }

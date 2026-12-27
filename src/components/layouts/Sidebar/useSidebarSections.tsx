@@ -7,6 +7,7 @@ import {
   getActiveView,
 } from "./constants";
 import type { NavItem, NavItemChild } from "./types";
+import { withVersionOverride } from "@/utils/version";
 
 export const useSidebarSections = (url: string) => {
   const { isLoggedIn } = useSession();
@@ -20,23 +21,21 @@ export const useSidebarSections = (url: string) => {
       if (item.id === "MY_GENES" && favoriteGenes.length > 0) {
         return {
           ...item,
-          children: favoriteGenes.map(
-            (gene): NavItemChild => ({
-              label: gene,
-              href: `/details/${gene}`,
-              actions: [
-                {
-                  icon: "close",
-                  tooltip: "Remove from My Genes",
-                  onClick: (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    unmarkFavorite(gene);
-                  },
+          children: favoriteGenes.map((gene): NavItemChild => ({
+            label: gene,
+            href: withVersionOverride(`/details/${gene}`),
+            actions: [
+              {
+                icon: "close",
+                tooltip: "Remove from My Genes",
+                onClick: (e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  unmarkFavorite(gene);
                 },
-              ],
-            }),
-          ),
+              },
+            ],
+          })),
         };
       }
 

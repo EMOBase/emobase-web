@@ -1,18 +1,7 @@
 ---
-import { readSingleton } from "@directus/sdk";
+import { fetchSiteTitle } from "@/utils/siteBrand";
 
-import { directus } from "@/utils/directus";
-
-let siteTitle = "EMOBase";
-
-try {
-  const siteInfo = await directus.request(readSingleton("site_info"));
-  if (siteInfo.title) {
-    siteTitle = siteInfo.title;
-  }
-} catch (err) {
-  console.error(" Error fetching site info:", err);
-}
+const siteTitle = await fetchSiteTitle();
 ---
 
 {siteTitle}

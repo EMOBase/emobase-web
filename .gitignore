@@ -1,5 +1,6 @@
 # build output
 dist/
+storybook-static/
 
 # generated types
 .astro/
@@ -20,6 +21,9 @@ pnpm-debug.log*
 
 # macOS-specific files
 .DS_Store
+
+# local design workbench
+.design/
 
 # jetbrains setting folder
 .idea/

@@ -20,9 +20,10 @@ import {
   InputGroupAddon,
 } from "@/components/ui/input-group";
 import useService from "@/hooks/useService";
-import geneService from "@/utils/services/geneService";
+import genomicsService from "@/utils/services/genomics";
 import { cn } from "@/utils/classname";
 import { hasFeature } from "@/utils/features";
+import { withVersionOverride } from "@/utils/version";
 
 import { SearchHelpModal } from "./SearchHelpModal";
 
@@ -31,6 +32,7 @@ export interface SearchInputProps {
   placeholder?: string;
   className?: string;
   initialValue?: string;
+  autoFocus?: boolean;
 }
 
 const SearchInput = ({
@@ -38,10 +40,12 @@ const SearchInput = ({
   placeholder = "Search for gene IDs or phenotypes...",
   className,
   initialValue = "",
+  autoFocus = false,
 }: SearchInputProps) => {
-  const { suggest } = useService(geneService);
+  const { suggest } = useService(genomicsService);
   const [searchValue, setSearchValue] = useState(initialValue);
   const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [highlightedValue, setHighlightedValue] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const portalRef = useRef<HTMLDivElement>(null);
@@ -69,10 +73,11 @@ const SearchInput = ({
     300,
   );
 
-  const handleSubmit = (e?: React.FormEvent) => {
+  const handleSubmit = (e?: React.FormEvent, value?: string) => {
     e?.preventDefault();
-    if (searchValue.trim()) {
-      navigate(`/search/${searchValue.trim()}`);
+    const target = (value ?? searchValue).trim();
+    if (target) {
+      navigate(withVersionOverride(`/search/${target}`));
     }
   };
 
@@ -83,7 +88,22 @@ const SearchInput = ({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
+    if (e.key !== "Enter" || e.nativeEvent.isComposing) {
+      return;
+    }
+
+    // When a suggestion is highlighted (e.g. via arrow keys), search for that
+    // suggestion rather than the partially typed query. Base UI's own Enter
+    // handler would only commit the item to the input, so take over here.
+    if (highlightedValue) {
+      // Prevent the big variant's form from submitting the stale typed query.
+      e.preventDefault();
+      handleSubmit(undefined, highlightedValue);
+      return;
+    }
+
+    // The big variant is a form and submits on Enter by itself.
+    if (size === "small") {
       handleSubmit();
     }
   };
@@ -97,7 +117,7 @@ const SearchInput = ({
         title="Search instruction"
         className={cn(
           "text-slate-400 hover:text-slate-600 shrink-0",
-          size === "big" ? "size-10" : "size-8",
+          size === "big" ? "size-9 @2xl/page:size-10" : "size-8",
         )}
       >
         <Icon name="help" className={size === "big" ? "text-2xl" : "text-xl"} />
@@ -107,7 +127,7 @@ const SearchInput = ({
     <button
       className={cn(
         "pointer-events-none",
-        size === "big" ? "size-10" : "size-8",
+        size === "big" ? "size-9 @2xl/page:size-10" : "size-8",
       )}
     />
   );
@@ -120,6 +140,9 @@ const SearchInput = ({
         if (val) {
           setSearchValue(val);
         }
+      }}
+      onItemHighlighted={(value: string | undefined) => {
+        setHighlightedValue(value ?? null);
       }}
     >
       <div className="contents">
@@ -137,7 +160,7 @@ const SearchInput = ({
           {size === "big" ? (
             <Icon
               name="search"
-              className="text-2xl text-slate-400 ml-4 shrink-0"
+              className="hidden @2xl/page:inline-flex text-2xl text-slate-400 ml-4 shrink-0"
             />
           ) : (
             <InputGroupAddon>
@@ -154,15 +177,17 @@ const SearchInput = ({
                   autoComplete="off"
                   autoCorrect="off"
                   placeholder={placeholder}
-                  className="block w-full px-4 py-3 bg-transparent border-none text-slate-800 placeholder-slate-400 focus:ring-0 text-lg outline-none"
+                  className="block w-full px-3 @2xl/page:px-4 py-3 bg-transparent border-none text-slate-800 placeholder-slate-400 focus:ring-0 text-base @2xl/page:text-lg outline-none"
+                  autoFocus={autoFocus}
                   value={searchValue}
                   onChange={handleInputChange}
                   onKeyDown={handleKeyDown}
                 />
               ) : (
                 <InputGroupInput
-                  className="rounded-md w-90 px-3 py-2"
+                  className="rounded-md w-full min-w-0 @2xl/page:w-90 px-3 py-2"
                   placeholder={placeholder}
+                  autoFocus={autoFocus}
                   value={searchValue}
                   onChange={handleInputChange}
                   onKeyDown={handleKeyDown}
@@ -174,15 +199,17 @@ const SearchInput = ({
           {/* Suffix: Spinner, Help, and Search Button */}
           {size === "big" ? (
             <div className="flex items-center gap-1 pr-1 shrink-0">
-              <div className="flex items-center justify-center size-10 shrink-0">
+              <div className="flex items-center justify-center size-9 @2xl/page:size-10 shrink-0">
                 {loading ? <Spinner className="size-5" /> : helpButton}
               </div>
               <Button
                 type="submit"
                 variant="primary"
-                className="px-8 font-bold rounded-xl h-12"
+                aria-label="Search"
+                className="px-3.5 @2xl/page:px-8 font-bold rounded-lg @2xl/page:rounded-xl h-12"
               >
-                Search
+                <span className="hidden @2xl/page:inline">Search</span>
+                <Icon name="search" className="@2xl/page:hidden text-xl" />
               </Button>
             </div>
           ) : (

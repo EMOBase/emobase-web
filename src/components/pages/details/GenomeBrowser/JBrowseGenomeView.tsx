@@ -1,158 +1,96 @@
-import { useEffect, useState, useMemo } from "react";
-import { type TriboliumGene } from "@/utils/services/geneService";
-import { mainSpecies } from "@/utils/mainSpecies";
-import { getEnv } from "@/utils/env";
-import assembly from "@/utils/config/genomebrowser/assembly.json";
-import tracks from "@/utils/config/genomebrowser/tracks.json";
-import defaultSession from "@/utils/config/genomebrowser/default_session.json";
-import configuration from "@/utils/config/genomebrowser/configuration.json";
+import { useMemo } from "react";
+import { CacheProvider } from "@emotion/react";
+import createCache from "@emotion/cache";
+import {
+  createViewState,
+  JBrowseLinearGenomeView,
+} from "@jbrowse/react-linear-genome-view2";
+import { type JBrowseConfig } from "@/utils/pages/details/jbrowseConfig";
+
+// global.css fallback for --primary, used only when the CSS variable is not
+// available (for example, an isolated Storybook render).
+const FALLBACK_PRIMARY = "#d97706";
+
+const toHex = (value: number) => value.toString(16).padStart(2, "0");
+
+// LayoutConfig exposes the Directus colors as CSS variables. Resolve them
+// through the browser and convert to an sRGB hex that JBrowse's theme can
+// parse. This also handles --primary, which is a color-mix() expression.
+const resolveCssColor = (variable: string, fallback: string): string => {
+  const raw = getComputedStyle(document.documentElement)
+    .getPropertyValue(variable)
+    .trim();
+  if (!raw) return fallback;
+
+  const probe = document.createElement("span");
+  probe.style.color = raw;
+  probe.style.position = "absolute";
+  probe.style.visibility = "hidden";
+  document.documentElement.appendChild(probe);
+  const resolved = getComputedStyle(probe).color;
+  probe.remove();
+  if (!resolved) return fallback;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 1;
+  canvas.height = 1;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return fallback;
+
+  ctx.fillStyle = "#000000";
+  ctx.fillStyle = resolved;
+  ctx.fillRect(0, 0, 1, 1);
+  const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+  return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+};
 
 type JBrowseGenomeViewProps = {
-  triboliumGene: TriboliumGene;
+  config: JBrowseConfig;
 };
 
-const getJBrowseConfig = (zoomedInLocationStr: string) => {
-  if (mainSpecies !== "Tcas") {
-    const baseURL = getEnv("PUBLIC_UI_PAGE_GENOMEBROWSER");
-    return {
-      assembly: {
-        name: "genomic.fna",
-        sequence: {
-          type: "ReferenceSequenceTrack",
-          trackId: "genomic.fna",
-          adapter: {
-            type: "IndexedFastaAdapter",
-            fastaLocation: {
-              uri: `${baseURL}/data/genomic.fna`,
-              locationType: "UriLocation",
-            },
-            faiLocation: {
-              uri: `${baseURL}/data/genomic.fna.fai`,
-              locationType: "UriLocation",
-            },
-          },
-        },
-      },
-      tracks: [
-        {
-          type: "FeatureTrack",
-          trackId: "genomic.sorted.gff",
-          name: "genomic.sorted.gff",
-          adapter: {
-            type: "Gff3TabixAdapter",
-            gffGzLocation: {
-              uri: `${baseURL}/data/genomic.sorted.gff.gz`,
-              locationType: "UriLocation",
-            },
-            index: {
-              location: {
-                uri: `${baseURL}/data/genomic.sorted.gff.gz.tbi`,
-                locationType: "UriLocation",
-              },
-              indexType: "TBI",
-            },
-          },
-          assemblyNames: ["genomic.fna"],
-        },
-      ],
-      defaultSession: {
-        name: "default",
-        view: {
-          type: "LinearGenomeView",
-          tracks: [
-            {
-              type: "FeatureTrack",
-              configuration: "genomic.sorted.gff",
-              displays: [
-                {
-                  type: "LinearBasicDisplay",
-                  configuration: "genomic.sorted.gff-LinearBasicDisplay",
-                  height: 180,
-                },
-              ],
-            },
-          ],
-          hideHeader: true,
-          hideHeaderOverview: true,
-          hideNoTracksActive: true,
-          trackSelectorType: "hierarchical",
-          trackLabels: "offset",
-          showCenterLine: false,
-          showCytobandsSetting: false,
-          showGridlines: true,
-          showCytobands: false,
-        },
-      },
-      configuration,
-      location: zoomedInLocationStr,
-    };
-  }
-
-  return {
-    assembly,
-    tracks,
-    defaultSession,
-    configuration,
-    location: zoomedInLocationStr,
-  };
-};
-
-const JBrowseGenomeView: React.FC<JBrowseGenomeViewProps> = ({
-  triboliumGene,
-}) => {
-  const [modules, setModules] = useState<any>(null);
-
-  useEffect(() => {
-    Promise.all([
-      import("@jbrowse/react-linear-genome-view2"),
-      import("@emotion/cache"),
-      import("@emotion/react"),
-    ]).then(([jb, cachePkg, reactPkg]) => {
-      const createCache = cachePkg.default || cachePkg;
-      const { CacheProvider } = reactPkg;
-      
-      // Look for the persistent style container
-      const container = document.getElementById("jbrowse-styles-container");
-      
-      const emotionCache = createCache({
-        key: "jbrowse-native",
-        container: container || document.head,
-      });
-
-      setModules({
-        jb,
-        CacheProvider,
-        emotionCache,
-      });
+const JBrowseGenomeView: React.FC<JBrowseGenomeViewProps> = ({ config }) => {
+  const emotionCache = useMemo(() => {
+    const container = document.getElementById("jbrowse-styles-container");
+    return createCache({
+      key: "jbrowse-native",
+      container: container || document.head,
     });
   }, []);
 
-  const state = useMemo(() => {
-    if (!modules?.jb) return null;
+  const configuration = useMemo(() => {
+    const primary = resolveCssColor("--primary", FALLBACK_PRIMARY);
+    // --primary-bold is the raw Directus color. It is darker than the
+    // orange-mixed --primary, so it reads better as link text.
+    const linkColor = resolveCssColor("--primary-bold", primary);
+    return {
+      theme: {
+        palette: {
+          // Buttons and focus rings.
+          primary: { main: primary },
+          // JBrowse paints the viewer frame and header with secondary.main.
+          // Use slate-50 to match the page background and the panel/table
+          // headers around the viewer.
+          secondary: { main: "#f8fafc" },
+          // Accordion and track-selector backgrounds use tertiary.main.
+          tertiary: { main: "#EEEEEE" },
+        },
+        components: {
+          // MuiLink normally inherits tertiary.main, which would make links
+          // unreadable on the light dialog background.
+          MuiLink: {
+            styleOverrides: {
+              root: { color: linkColor },
+            },
+          },
+        },
+      },
+    };
+  }, []);
 
-    const { seqname, start: startStr, end: endStr } = triboliumGene;
-    const start = parseInt(startStr);
-    const end = parseInt(endStr);
-    const halfLength = (end - start) / 2;
-    const zoomedInStart = Math.max(0, start - halfLength);
-    const zoomedInEnd = end + halfLength;
-    const zoomedInLocationStr = `${seqname}:${Math.floor(zoomedInStart)}..${Math.floor(zoomedInEnd)}`;
-
-    const { createViewState } = modules.jb;
-
-    return createViewState(getJBrowseConfig(zoomedInLocationStr));
-  }, [modules, triboliumGene]);
-
-  if (!modules || !state) {
-    return (
-      <div className="w-full h-[300px] flex items-center justify-center text-neutral-400 italic bg-neutral-50 rounded-lg border border-dashed border-neutral-200">
-        Loading Genome Browser...
-      </div>
-    );
-  }
-
-  const { JBrowseLinearGenomeView } = modules.jb;
-  const { CacheProvider, emotionCache } = modules;
+  const state = useMemo(
+    () => createViewState({ ...config, configuration }),
+    [config, configuration],
+  );
 
   return (
     <CacheProvider value={emotionCache}>

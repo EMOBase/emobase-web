@@ -6,31 +6,17 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, "..");
 
 const ICON_NAMES = [
-  "account_tree", "add", "add_circle", "admin_panel_settings", "api",
-  "arrow_back", "arrow_forward", "attach_file",
-  "biotech",
-  "cancel", "check", "check_circle", "chevron_left", "chevron_right",
-  "close", "cloud_upload", "code", "content_copy", "content_cut",
-  "conversion_path",
-  "dashboard", "data_object", "delete", "description", "dns", "done_all",
-  "download",
-  "error",
-  "filter_list", "fingerprint", "first_page", "folder_open",
-  "genetics", "group", "group_work",
-  "help", "history", "history_edu", "home",
-  "image", "info",
-  "keyboard_arrow_down", "keyboard_arrow_up", "last_page", "lock", "logout",
-  "menu_book",
-  "numbers",
-  "open_in_new",
-  "pending", "pest_control", "photo_camera", "published_with_changes",
-  "quiz",
-  "refresh", "remove",
-  "schema", "science", "search", "search_off", "settings", "star",
-  "tab_search", "task", "terminal", "transform", "tsv",
-  "upload_file",
-  "view_timeline", "visibility", "visibility_off",
-  "warning",
+  "account_tree", "add", "admin_panel_settings", "api", "arrow_back",
+  "attach_file", "biotech", "bug_report", "cancel", "check", "check_circle",
+  "chevron_left", "chevron_right", "close", "code", "content_copy",
+  "cruelty_free", "dashboard", "data_object", "delete", "description", "dns", "done_all",
+  "download", "egg", "emoji_nature", "error", "filter_list", "fingerprint", "first_page",
+  "folder_open", "genetics", "group", "group_work", "help", "hive", "history_edu",
+  "home", "image", "info", "keyboard_arrow_down", "keyboard_arrow_up",
+  "last_page", "lock", "logout", "menu_book", "microbiology", "open_in_new", "owl",
+  "pest_control", "pest_control_rodent", "pets", "photo_camera", "quiz", "raven", "remove",
+  "schema", "science", "search", "search_off", "settings", "snail", "star",
+  "tab_search", "transform", "view_timeline", "visibility", "visibility_off", "warning"
 ];
 
 const WEIGHTS = [400, 500, 600, 700];

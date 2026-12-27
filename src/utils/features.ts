@@ -7,7 +7,8 @@ const featureEnabled = {
   ontologyViewer: isBeetle,
   searchInstruction: isBeetle,
   helpPages: isBeetle,
-  apiDocs: isBeetle,
+  apiDocs: true,
+  dsrnaUpload: isBeetle,
 };
 
 export const hasFeature = (feature: keyof typeof featureEnabled) => {

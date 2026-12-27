@@ -1,6 +1,7 @@
-import { signIn, signOut } from "auth-astro/client";
+import { signIn, signOut } from "@zitadel/astro-auth/client";
 
 import { useSessionStore } from "@/states/sessionStore";
+import { hasManageUsersPermission } from "@/utils/keycloak";
 
 /**
  * A hook to access the current session from the client side.
@@ -13,20 +14,16 @@ export function useSession() {
     fetchSession(true);
   };
 
-  const login = () => signIn("keycloak");
+  const login = () => signIn("keycloak", { callbackUrl: "/admin" });
 
-  const logout = () =>
-    signOut().then(() => {
-      if (window.location.pathname.startsWith("/admin")) {
-        window.location.href = "/";
-      }
-    });
+  const logout = () => signOut({ callbackUrl: "/" });
 
   return {
     session,
     loading,
     isLoggedIn: !!session,
     user: session?.user,
+    canManageUsers: hasManageUsersPermission(session?.user?.accessToken),
     refresh,
     login,
     logout,

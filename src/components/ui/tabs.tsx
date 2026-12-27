@@ -52,7 +52,7 @@ function TabsTrigger({
       {badge !== undefined && (
         <span
           className={
-            "py-0.5 px-2.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 group-data-[state=active]/trigger:bg-orange-100 group-data-[state=active]/trigger:text-primary"
+            "py-0.5 px-2.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 group-data-[state=active]/trigger:bg-primary/15 group-data-[state=active]/trigger:text-primary"
           }
         >
           {badge}

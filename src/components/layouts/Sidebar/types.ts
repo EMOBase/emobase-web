@@ -22,7 +22,9 @@ export type NavItem = {
     | "BLAST"
     | "ID_CONVERTER"
     | "ONTOLOGY_VIEWER"
-    | "RESOURCES";
+    | "RESOURCES"
+    | "API_DOCS"
+    | "HELP";
   label: string;
   icon: IconName;
   href?: string;
@@ -35,7 +37,13 @@ export type NavItem = {
 
 export type SidebarProps = {
   url: string;
-  logo?: React.ReactNode;
-  title?: React.ReactNode;
+  siteTitle?: string;
+  logoUrl?: string;
+  logoIcon?: IconName;
   forceCollapsed?: boolean;
+  /**
+   * Render the mobile hamburger that opens the sheet. It sits in the topbar's
+   * left gutter, so pages without a topbar (`topbar={false}`) pass `false`.
+   */
+  mobileTrigger?: boolean;
 };

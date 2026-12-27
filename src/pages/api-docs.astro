@@ -1,0 +1,10 @@
+---
+import Layout from "@/layouts/default.astro";
+import { getEnv } from "@/utils/env";
+
+const url = getEnv("PUBLIC_UI_PAGE_API_DOC");
+---
+
+<Layout topbar={false} sidebarCollapsed fullBleed>
+  <iframe src={url} class="block h-full w-full border-0" allowfullscreen></iframe>
+</Layout>
