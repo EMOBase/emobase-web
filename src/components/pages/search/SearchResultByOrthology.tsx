@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import type {
   AssemblyVersion,
   GeneSearchResult,
@@ -7,6 +9,8 @@ import ExternalGeneLink from "@/components/common/ExternalGeneLink";
 import IBBGeneId from "@/components/common/IBBGeneId";
 import { mainSpecies } from "@/utils/mainSpecies";
 import { findAssemblyForSpecies, speciesShortName } from "@/utils/species";
+
+import SpeciesMultiSelect from "./SpeciesMultiSelect";
 
 type OrthologyList = Exclude<GeneSearchResult["orthologies"], undefined>;
 
@@ -64,9 +68,48 @@ const SearchResultByOrthology: React.FC<SearchResultByOrthologyProps> = ({
     return a.species.length - b.species.length;
   });
 
+  const tableSpecies = allSpecies.filter((candidate) =>
+    pairGroups.some(({ species }) => species.includes(candidate)),
+  );
+
+  const [selectedSpecies, setSelectedSpecies] = useState<string[]>(() =>
+    tableSpecies.includes(mainSpecies)
+      ? [mainSpecies]
+      : tableSpecies.slice(0, 1),
+  );
+
+  const selected = new Set(selectedSpecies);
+  const visibleGroups = pairGroups.filter(({ species }) =>
+    species.some((candidate) => selected.has(candidate)),
+  );
+
   return (
     <div className="flex flex-col gap-6">
-      {pairGroups.map(({ species, rows }) => (
+      {tableSpecies.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="text-sm font-medium text-slate-600">
+            Show orthology for
+          </span>
+          <SpeciesMultiSelect
+            species={tableSpecies}
+            selected={selectedSpecies}
+            onChange={setSelectedSpecies}
+            getLabel={(speciesName) =>
+              speciesShortName(assemblies, speciesName)
+            }
+          />
+        </div>
+      )}
+
+      {tableSpecies.length > 0 && visibleGroups.length === 0 && (
+        <div className="flex min-h-32 items-center justify-center rounded-xl border border-slate-200 bg-white px-6 text-sm text-slate-500">
+          {selectedSpecies.length === 0
+            ? "Select at least one species to show orthology results."
+            : "No orthology results include the selected species."}
+        </div>
+      )}
+
+      {visibleGroups.map(({ species, rows }) => (
         <div
           key={species.join("|")}
           className="bg-white rounded-xl border border-slate-200 overflow-hidden"
