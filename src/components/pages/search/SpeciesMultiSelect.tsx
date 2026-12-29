@@ -3,7 +3,6 @@ import { Icon } from "@/components/ui/icon";
 import {
   Popover,
   PopoverContent,
-  PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover";
 
@@ -30,6 +29,13 @@ const SpeciesMultiSelect: React.FC<SpeciesMultiSelectProps> = ({
         ? selectedLabels[0]
         : `${selectedLabels.length} species selected`;
 
+  const someSelected = species.some((candidate) =>
+    selected.includes(candidate),
+  );
+  const allSelected =
+    species.length > 0 &&
+    species.every((candidate) => selected.includes(candidate));
+
   const toggle = (speciesName: string, checked: boolean) => {
     onChange(
       checked
@@ -52,11 +58,22 @@ const SpeciesMultiSelect: React.FC<SpeciesMultiSelectProps> = ({
         />
       </PopoverTrigger>
       <PopoverContent align="end" className="w-64 gap-0 p-0">
-        <div className="border-b border-slate-200 px-3 py-2.5">
-          <PopoverTitle>Filter by species</PopoverTitle>
-          <p className="mt-1 text-xs text-slate-500">
-            Results matching any selected species are shown.
-          </p>
+        <div className="border-b border-slate-200 p-1.5">
+          <label
+            htmlFor="species-select-all"
+            className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <Checkbox
+              id="species-select-all"
+              checked={
+                allSelected ? true : someSelected ? "indeterminate" : false
+              }
+              onCheckedChange={(checked) =>
+                onChange(checked === true ? species : [])
+              }
+            />
+            Select all species
+          </label>
         </div>
         <div className="max-h-72 overflow-y-auto p-1.5">
           {species.map((speciesName) => {

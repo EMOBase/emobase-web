@@ -82,24 +82,35 @@ const SearchResultByOrthology: React.FC<SearchResultByOrthologyProps> = ({
   const visibleGroups = pairGroups.filter(({ species }) =>
     species.some((candidate) => selected.has(candidate)),
   );
+  const visibleResultCount = visibleGroups.reduce(
+    (count, { rows }) => count + rows.length,
+    0,
+  );
 
   return (
     <div className="flex flex-col gap-6">
-      {tableSpecies.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="text-sm font-medium text-slate-600">
-            Show orthology for
-          </span>
-          <SpeciesMultiSelect
-            species={tableSpecies}
-            selected={selectedSpecies}
-            onChange={setSelectedSpecies}
-            getLabel={(speciesName) =>
-              speciesShortName(assemblies, speciesName)
-            }
-          />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        {tableSpecies.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="text-sm font-medium text-slate-600">
+              Show orthology for
+            </span>
+            <SpeciesMultiSelect
+              species={tableSpecies}
+              selected={selectedSpecies}
+              onChange={setSelectedSpecies}
+              getLabel={(speciesName) =>
+                speciesShortName(assemblies, speciesName)
+              }
+            />
+          </div>
+        )}
+        <div className="text-sm text-slate-500 sm:ml-auto">
+          Showing{" "}
+          <span className="font-bold text-slate-900">{visibleResultCount}</span>{" "}
+          of {orthologies.length} results
         </div>
-      )}
+      </div>
 
       {tableSpecies.length > 0 && visibleGroups.length === 0 && (
         <div className="flex min-h-32 items-center justify-center rounded-xl border border-slate-200 bg-white px-6 text-sm text-slate-500">
@@ -211,10 +222,6 @@ const SearchResultByOrthology: React.FC<SearchResultByOrthologyProps> = ({
           </div>
         </div>
       ))}
-
-      <div className="px-6 text-xs text-slate-500">
-        Showing {orthologies.length} results based on orthology search.
-      </div>
     </div>
   );
 };
